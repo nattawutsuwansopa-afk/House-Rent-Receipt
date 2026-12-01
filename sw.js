@@ -1,6 +1,6 @@
 /* Offline shell: caches only this GitHub Pages app, never receipt/user data. */
-const CACHE = 'rent-receipt-local-v5-offline-formal';
-const ASSETS = ['./', './index.html', './manifest.webmanifest'];
+const CACHE = 'rent-receipt-local-v7-owner-log-connected';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js'];
 const SCOPE = new URL(self.registration.scope);
 
 self.addEventListener('install', event => {
