@@ -1,6 +1,6 @@
 /* Offline shell: caches only this GitHub Pages app, never receipt/user data. */
-const CACHE = 'rent-receipt-local-v8-auto-usage';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js'];
+const CACHE = 'rent-receipt-local-v9-admin-notice';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js', './admin-notice.js'];
 const SCOPE = new URL(self.registration.scope);
 
 self.addEventListener('install', event => {
@@ -23,6 +23,17 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
+  // Network first for notices, cached version when offline; don't re-cache personal data.
+  if (url.pathname === new URL('./admin-notice.js', SCOPE).pathname) {
+    event.respondWith(caches.open(CACHE).then(async cache => {
+      try {
+        const response = await fetch(req, {cache:'no-store'});
+        if (response.ok) { await cache.put('./admin-notice.js', response.clone()); return response; }
+      } catch (_) {}
+      return (await cache.match('./admin-notice.js')) || Response.error();
+    }));
+    return;
+  }
   const isAppPage = req.mode === 'navigate' || url.pathname === SCOPE.pathname || url.pathname === SCOPE.pathname + 'index.html';
   if (isAppPage) {
     event.respondWith(
