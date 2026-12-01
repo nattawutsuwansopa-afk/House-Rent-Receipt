@@ -152,7 +152,7 @@ small,.muted{color:#64748b}.tip{margin:12px 0 0;color:#697586;font-size:12px;lin
 </head>
 <body>
 <header><h1>ใบเสร็จรับเงินค่าเช่า</h1><p>กรอกข้อมูล • บันทึกประวัติ • พิมพ์ต้นฉบับและคู่สำเนา</p></header>
-<div class="account-strip"><span>ผู้ใช้งานปัจจุบัน: <span id="currentProfile">—</span></span><button type="button" id="switchProfile">เปลี่ยนผู้ใช้งาน</button></div>
+<div class="account-strip"><span>ผู้ใช้งานปัจจุบัน: <span id="currentProfile">—</span> <span id="offlineStatus" role="status" aria-live="polite" style="margin-left:10px;font-size:12px;color:#475569">กำลังตรวจสอบสถานะออฟไลน์…</span></span><button type="button" id="switchProfile">เปลี่ยนผู้ใช้งาน</button></div>
 <div id="profileGate"><div class="profile-card"><h2>ระบุผู้ใช้งานก่อนเข้าโปรแกรม</h2><p>แต่ละโปรไฟล์จะมีประวัติใบเสร็จและเลขที่ของตัวเอง แยกกันในเบราว์เซอร์นี้</p><label for="profileSelect">ชื่อผู้ใช้งานที่มีอยู่</label><select id="profileSelect"></select><div class="actions"><button type="button" class="primary" id="enterProfile">เข้าใช้งาน</button><button type="button" class="danger" id="deleteProfile">ลบชื่อผู้ใช้งาน</button></div><p class="tip" style="color:#a52236">การลบชื่อผู้ใช้งานจะลบประวัติใบเสร็จของโปรไฟล์นั้นในเครื่องนี้ด้วย กรุณาสำรองข้อมูล JSON ก่อนลบ</p><hr style="border:0;border-top:1px solid #e6e6e6;margin:18px 0"><label for="newProfileName">เพิ่มชื่อผู้ใช้งานใหม่</label><input id="newProfileName" maxlength="70" placeholder="เช่น ชื่อผู้ใช้งานหรือชื่อร้าน"><div class="actions"><button type="button" id="createProfile">สร้างและเข้าใช้งาน</button></div><p style="font-size:12px">หมายเหตุ: เป็นการระบุชื่อผู้ใช้งาน ไม่ใช่บัญชีที่มีรหัสผ่าน ผู้ใช้เครื่องเดียวกันอาจเลือกชื่อของผู้อื่นได้ ข้อมูลไม่ซิงก์ข้ามเครื่อง ควรสำรอง JSON แยกแต่ละโปรไฟล์</p></div></div>
 <main>
 <section class="panel cloud-panel"><h2>💾 บันทึกข้อมูลในเครื่องของแต่ละคน</h2><p class="cloud-note">เลือกชื่อผู้ใช้งานก่อนออกใบเสร็จ ข้อมูลของแต่ละโปรไฟล์จะถูกเก็บเฉพาะในเบราว์เซอร์และอุปกรณ์นี้เท่านั้น ไม่ต้องใช้ Supabase หรือบัญชีออนไลน์ และใช้งานได้เมื่อไม่มีอินเทอร์เน็ต</p><p class="cloud-note"><strong>โปรดสำรองข้อมูล JSON เป็นระยะ</strong> หากล้างข้อมูลเบราว์เซอร์ เปลี่ยนเครื่อง หรือใช้โหมดไม่ระบุตัวตน ประวัติอาจหายได้</p></section>
@@ -247,7 +247,31 @@ $('enterProfile').onclick=()=>enterProfile($('profileSelect').value);
 $('createProfile').onclick=()=>{const name=$('newProfileName').value.trim();if(!name)return alert('กรุณาระบุชื่อผู้ใช้งาน');const arr=profiles();if(arr.some(p=>p.name===name))return alert('ชื่อโปรไฟล์นี้มีอยู่แล้ว');const id='u-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);arr.push({id,name});storeProfiles(arr);$('newProfileName').value='';enterProfile(id)};
 $('switchProfile').onclick=()=>{if(!confirm('เปลี่ยนผู้ใช้งาน? ข้อมูลใบเสร็จที่ยังไม่บันทึกจะไม่ถูกเก็บ'))return;showGate()};
 showGate();
-if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+// The application shell is cached once opened online on GitHub Pages.
+function refreshOfflineStatus(){
+  const status=$('offlineStatus');
+  if(!status)return;
+  status.textContent=navigator.onLine?'● ออนไลน์ — ข้อมูลบันทึกในเครื่อง':'● ออฟไลน์ — บันทึกและพิมพ์ได้';
+  status.style.color=navigator.onLine?'#166534':'#92400e';
+}
+window.addEventListener('online',refreshOfflineStatus);
+window.addEventListener('offline',refreshOfflineStatus);
+refreshOfflineStatus();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js',{scope:'./'})
+      .then(reg=>{
+        reg.update().catch(()=>{});
+        navigator.serviceWorker.ready.then(()=>{
+          // Offline-ready status indicates the app shell was installed successfully.
+          const status=$('offlineStatus');
+          if(status&&navigator.onLine){status.title='เปิดหน้าโปรแกรมนี้แบบออฟไลน์ได้หลังแคชสำเร็จ';}
+        }).catch(()=>{});
+      })
+      .catch(()=>{const status=$('offlineStatus');if(status)status.title='ไม่สามารถติดตั้งการเปิดออฟไลน์ได้ โปรดลองเปิดผ่าน GitHub Pages';});
+  });
+}
+
 $('amount').addEventListener('input',()=>{$('amountWords').value=$('amount').value!==''?bahtWords($('amount').value):''});document.querySelector('.print-stack').addEventListener('input',e=>{
   if(!e.target.matches('.receipt-words-input')||$('amountWords').disabled)return;
   const value=e.target.value;
