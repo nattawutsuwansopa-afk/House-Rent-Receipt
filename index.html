@@ -74,6 +74,80 @@ small,.muted{color:#64748b}.tip{margin:12px 0 0;color:#697586;font-size:12px;lin
 .receipt .receipt-words-input:focus{outline:1px solid var(--receipt-ink,#a32e58)}
 .receipt .receipt-words-input[readonly]{background:transparent}
 @media print{.receipt .receipt-words-input{background:transparent!important;outline:none!important;box-shadow:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* Four interchangeable receipt designs. All share the exact 175 × 88 mm print geometry. */
+.receipt.style-modern{background:#fff!important;border:1px solid var(--receipt-border);border-left:2.7mm solid var(--receipt-ink);padding-left:6mm}
+.receipt.style-modern:before,.receipt.style-modern:after{display:none}
+.receipt.style-modern .receipt-header{padding-bottom:2mm;border-bottom:1.5px solid var(--receipt-ink);margin-bottom:3mm;align-items:center}
+.receipt.style-modern .receipt-title{font-size:19px;font-weight:700;letter-spacing:.1px}
+.receipt.style-modern .line{border-bottom-style:solid;border-bottom-color:var(--receipt-border)}
+.receipt.style-modern .stamp{top:3mm;right:8mm;background:var(--receipt-paper);border-radius:2px}
+.receipt.style-formal{background:#fff!important;border:2px double var(--receipt-ink);outline:1px solid var(--receipt-border);outline-offset:-3mm}
+.receipt.style-formal:before,.receipt.style-formal:after{display:none}
+.receipt.style-formal .receipt-title{font-weight:700;font-size:18px}
+.receipt.style-formal .receipt-header{padding:0 2mm 2mm;border-bottom:1px solid var(--receipt-border)}
+.receipt.style-formal .receipt-main{margin-left:4mm;margin-right:2mm}
+.receipt.style-formal .line{border-bottom-style:dashed}
+.receipt.style-formal .stamp{border-radius:0;top:3mm}
+.receipt.style-minimal{background:#fff!important;border:1px solid #ccc;color:#444}
+.receipt.style-minimal:before,.receipt.style-minimal:after{display:none}
+.receipt.style-minimal .receipt-header{border-bottom:1px solid #ddd;padding-bottom:3mm;margin-bottom:3mm}
+.receipt.style-minimal .receipt-title{font-size:18px;font-weight:700}
+.receipt.style-minimal .receipt-main{margin-left:4mm;margin-right:3mm}
+.receipt.style-minimal .line{border-bottom:1px solid #b6b6b6}
+.receipt.style-minimal .receipt-words-input{border-color:#b6b6b6}
+.receipt.style-minimal .caption{color:#555}
+.receipt.style-minimal .stamp{border-color:#aaa;color:#555}
+
+/* Six additional formal designs. Paper geometry remains 175 x 88 mm. */
+.receipt:is(.style-official,.style-executive,.style-ledger,.style-certificate,.style-corporate,.style-monochrome){
+  background:#fff!important;
+}
+.receipt:is(.style-official,.style-executive,.style-ledger,.style-certificate,.style-corporate,.style-monochrome)::before,
+.receipt:is(.style-official,.style-executive,.style-ledger,.style-certificate,.style-corporate,.style-monochrome)::after{display:none}
+.receipt:is(.style-official,.style-executive,.style-ledger,.style-certificate,.style-corporate,.style-monochrome) .receipt-main{margin-left:4mm;margin-right:2mm}
+.receipt:is(.style-official,.style-executive,.style-ledger,.style-certificate,.style-corporate,.style-monochrome) .receipt-title{font-weight:700;font-size:18px}
+.receipt:is(.style-official,.style-executive,.style-ledger,.style-certificate,.style-corporate,.style-monochrome) .receipt-words-input{background:#fff!important}
+.receipt:is(.style-official,.style-executive,.style-ledger,.style-certificate,.style-corporate,.style-monochrome) .stamp{top:3mm;right:7mm;border-radius:0}
+
+/* 1. Official: double-line perimeter with a small header rule. */
+.receipt.style-official{border:2px solid var(--receipt-ink);outline:1px solid var(--receipt-border);outline-offset:-2.5mm}
+.receipt.style-official .receipt-header{border-bottom:2px double var(--receipt-ink);padding-bottom:2mm;margin-bottom:3mm}
+.receipt.style-official .line{border-bottom:1px dotted var(--receipt-ink)}
+
+/* 2. Executive: full-width headline with restrained lower accent. */
+.receipt.style-executive{border:1px solid var(--receipt-border);border-top:3mm solid var(--receipt-ink);padding-top:4mm}
+.receipt.style-executive .receipt-header{border-bottom:1px solid var(--receipt-border);padding-bottom:2mm;margin-bottom:3mm}
+.receipt.style-executive .receipt-title{letter-spacing:.3px}
+.receipt.style-executive .line{border-bottom:1px solid var(--receipt-border)}
+
+/* 3. Ledger: parallel horizontal ledger lines and boxed header. */
+.receipt.style-ledger{border:1px solid var(--receipt-ink)}
+.receipt.style-ledger .receipt-header{background:color-mix(in srgb,var(--receipt-ink) 7%,white);border:1px solid var(--receipt-border);padding:2mm;margin-bottom:2.5mm}
+.receipt.style-ledger .receipt-main .rline{border-bottom:1px solid var(--receipt-border)}
+.receipt.style-ledger .receipt-main .rline .line{border-bottom:0}
+.receipt.style-ledger .date-row{border-bottom:1px solid var(--receipt-border);padding-bottom:1mm}
+
+/* 4. Certificate: inset corner frame, centered title. */
+.receipt.style-certificate{border:2px double var(--receipt-ink);box-shadow:inset 0 0 0 2mm #fff,inset 0 0 0 calc(2mm + 1px) var(--receipt-border)}
+.receipt.style-certificate .receipt-header{justify-content:space-between;align-items:center;padding:0 2mm 2mm;margin-bottom:3mm}
+.receipt.style-certificate .receipt-title{font-size:19px;border-bottom:1.5px solid var(--receipt-ink);padding-bottom:1mm}
+.receipt.style-certificate .line{border-bottom:1px dashed var(--receipt-border)}
+
+/* 5. Corporate: vertical identifier rule and clear black text. */
+.receipt.style-corporate{border:1px solid var(--receipt-border);border-left:1.8mm solid var(--receipt-ink)}
+.receipt.style-corporate .receipt-header{border-bottom:2px solid var(--receipt-ink);padding-bottom:2mm;margin-bottom:3mm}
+.receipt.style-corporate .receipt-title{text-transform:none}
+.receipt.style-corporate .line{border-bottom:1px solid var(--receipt-border)}
+.receipt.style-corporate .receipt-words-input{border-radius:0}
+
+/* 6. Monochrome: print-friendly border and rule hierarchy. */
+.receipt.style-monochrome{border:1px solid #333!important;color:#222!important}
+.receipt.style-monochrome .receipt-header{border-bottom:1px solid #333;padding-bottom:2mm;margin-bottom:3mm}
+.receipt.style-monochrome .line{border-color:#888!important}
+.receipt.style-monochrome .receipt-words-input{border-color:#888!important}
+.receipt.style-monochrome .stamp{border-color:#555!important;color:#222!important}
+.receipt.style-monochrome .caption{color:#333!important}
 </style>
 </head>
 <body>
@@ -90,6 +164,7 @@ small,.muted{color:#64748b}.tip{margin:12px 0 0;color:#697586;font-size:12px;lin
 <div class="two"><div class="field"><label for="rentMonth">ค่าเช่าประจำเดือน</label><select id="rentMonth" required></select></div><div class="field"><label for="rentYear">พ.ศ.</label><input id="rentYear" type="number" min="2400" max="2700" required></div></div>
 <div class="field"><label for="amount">จำนวนเงิน (บาท)</label><input id="amount" type="number" min="0" step="0.01" required placeholder="0.00"></div>
 <div class="field"><label for="amountWords">จำนวนเงินเป็นตัวอักษร (แก้ไขได้)</label><input id="amountWords" placeholder="ระบบแปลงให้อัตโนมัติเมื่อกรอกจำนวนเงิน"></div>
+<div class="field"><label for="receiptStyle">รูปแบบใบเสร็จ</label><select id="receiptStyle"><option value="classic">แบบดั้งเดิม (ลวดลายไทย)</option><option value="modern">แบบโมเดิร์น (แถบสี)</option><option value="formal">แบบทางการ (กรอบสองชั้น)</option><option value="minimal">แบบเรียบง่าย (สะอาดตา)</option><option value="official">ทางการ 1 — กรอบราชการ</option><option value="executive">ทางการ 2 — หัวแถบเอกสาร</option><option value="ledger">ทางการ 3 — เส้นบัญชี</option><option value="certificate">ทางการ 4 — กรอบประกาศ</option><option value="corporate">ทางการ 5 — ธุรกิจมาตรฐาน</option><option value="monochrome">ทางการ 6 — ขาวดำประหยัดหมึก</option></select><small>เลือกรูปแบบได้ทันที และบันทึกพร้อมใบเสร็จแต่ละใบ</small></div>
 <div class="field"><label for="receiptColor">สีใบเสร็จ (แบบฟอร์มและลวดลาย)</label><select id="receiptColor"><option value="pink">ชมพู (ต้นฉบับ)</option><option value="blue">น้ำเงิน</option><option value="green">เขียว</option><option value="purple">ม่วง</option><option value="brown">น้ำตาล</option><option value="gray">เทา</option></select></div>
 <div class="field"><label for="collector">ผู้รับเงิน (ไม่บังคับ)</label><input id="collector" placeholder="ชื่อผู้รับเงิน (เว้นว่างได้)"></div>
 <div class="actions"><button class="primary" type="submit" id="saveBtn">บันทึกใบเสร็จ</button><button type="button" id="editBtn" hidden>แก้ไขใบเสร็จนี้</button><button type="button" id="cancelEditBtn" hidden>ยกเลิกการแก้ไข</button><button type="button" id="newBtn">สร้างใบใหม่</button></div>
@@ -112,11 +187,11 @@ function thaiNumber(n){const digits=['ศูนย์','หนึ่ง','สอ
 function bahtWords(value){let n=Number(value);if(!Number.isFinite(n)||n<0)return '';const cents=Math.round(n*100);const baht=Math.floor(cents/100),satang=cents%100;return thaiNumber(baht)+'บาท'+(satang?thaiNumber(satang)+'สตางค์':'ถ้วน')}
 function formatDate(s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s||''))return ['', '', ''];const [y,m,d]=s.split('-').map(Number);return [String(d),months[m-1]||'',String(y+543)]}
 function currency(n){return Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:0,maximumFractionDigits:2})}
-function getForm(){return {book:$('book').value.trim(),number:displayNumber($('number').value),issueDate:$('issueDate').value,payer:$('payer').value.trim(),house:$('house').value.trim(),rentMonth:$('rentMonth').value,rentYear:$('rentYear').value,amount:$('amount').value,amountWords:$('amountWords').value.trim(),collector:$('collector').value.trim(),receiptColor:$('receiptColor').value}}
+function getForm(){return {book:$('book').value.trim(),number:displayNumber($('number').value),issueDate:$('issueDate').value,payer:$('payer').value.trim(),house:$('house').value.trim(),rentMonth:$('rentMonth').value,rentYear:$('rentYear').value,amount:$('amount').value,amountWords:$('amountWords').value.trim(),collector:$('collector').value.trim(),receiptColor:$('receiptColor').value,receiptStyle:$('receiptStyle').value}}
 function line(value,extra=''){return `<span class="line ${extra}">${safe(value||' ')}</span>`}
 function renderReceipt(data,kind){const [day,month,year]=formatDate(data.issueDate);const label=kind==='original'?'':'สำเนา';return `${label?`<span class="stamp">${label}</span>`:''}<div class="receipt-header"><div class="serial">เล่มที่ ${line(data.book,'short')}</div><h2 class="receipt-title">ใบเสร็จรับเงินค่าเช่า</h2><div class="serial">เลขที่ ${line(displayNumber(data.number),'short')}</div></div><div class="receipt-main"><div class="date-row"><span class="date-part date-day">วันที่ ${line(day)}</span><span class="date-part date-month">เดือน ${line(month)}</span><span class="date-part date-year">พ.ศ.${line(year)}</span></div><div class="rline">ได้รับเงินจาก ${line(data.payer)}</div><div class="rline">บ้านเลขที่ ${line(data.house)}</div><div class="rline rent-period-row"><span>ชำระค่าเช่าประจำเดือน</span><span class="rent-month">${line(data.rentMonth)}</span><span class="rent-year">พ.ศ.${line(data.rentYear)}</span></div><div class="rline amount-number-row">เป็นจำนวนเงิน ${line(data.amount!==''?currency(data.amount)+' บาท':'')}</div><div class="bottom-row"><div class="money-words-fill"><input class="receipt-words-input" type="text" aria-label="จำนวนเงินเป็นตัวอักษร" placeholder="กรอกจำนวนเงินเป็นตัวอักษร" value="${safe(data.amount!==''?(data.amountWords||bahtWords(data.amount)):'')}" ${$('amountWords').disabled?'readonly':''}></div><div class="receiver-sign">${line(data.collector,'receiver-line')}<div class="caption">ผู้รับเงิน</div></div></div></div>`}
 const PALETTES={pink:['#a32e58','#fffafb','#d7adba','#b85b7c0d','none'],blue:['#205a96','#fafdff','#9fb8d0','#4d8fc90d','hue-rotate(115deg)'],green:['#24734c','#fafffb','#a1cbb5','#3c91670d','hue-rotate(190deg)'],purple:['#74438e','#fdfaff','#c9b0d4','#9154b20d','hue-rotate(55deg)'],brown:['#86552b','#fffdf9','#d0b89f','#a97d4d0d','hue-rotate(155deg) saturate(.7)'],gray:['#555b65','#ffffff','#bfc2c9','#83868a0d','grayscale(1)']};
-function updatePreview(){const data=getForm();document.querySelectorAll('.receipt').forEach(el=>{el.innerHTML=renderReceipt(data,el.dataset.kind);const c=PALETTES[data.receiptColor]||PALETTES.pink;['--receipt-ink','--receipt-paper','--receipt-border','--receipt-dot','--ornament-filter'].forEach((k,i)=>el.style.setProperty(k,c[i]))})}
+function updatePreview(){const data=getForm();document.querySelectorAll('.receipt').forEach(el=>{el.innerHTML=renderReceipt(data,el.dataset.kind);const style=["classic", "modern", "formal", "minimal", "official", "executive", "ledger", "certificate", "corporate", "monochrome"].includes(data.receiptStyle)?data.receiptStyle:'classic';el.classList.remove('style-classic','style-modern','style-formal','style-minimal','style-official','style-executive','style-ledger','style-certificate','style-corporate','style-monochrome');el.classList.add('style-'+style);const c=PALETTES[data.receiptColor]||PALETTES.pink;['--receipt-ink','--receipt-paper','--receipt-border','--receipt-dot','--ornament-filter'].forEach((k,i)=>el.style.setProperty(k,c[i]))})}
 function readRecords(){try{const loaded=JSON.parse(localStorage.getItem(KEY)||'[]');records=Array.isArray(loaded)?loaded:[]}catch{records=[];alert('ไม่สามารถอ่านข้อมูลที่บันทึกไว้ได้')}}
 function saveRecords(){try{localStorage.setItem(KEY,JSON.stringify(records));return true}catch{alert('ไม่สามารถบันทึกได้ พื้นที่เก็บข้อมูลของเบราว์เซอร์อาจเต็ม กรุณาสำรองข้อมูล');return false}}
 function displayNumber(value){const str=String(value??'').trim();return /^\d+$/.test(str)?String(BigInt(str)):str}
@@ -133,10 +208,10 @@ function nextNumber(){let max=0;const all=[...records.map(r=>r.number),...Array.
 function setFinalized(done){$('receiptForm').querySelectorAll('input,select').forEach(el=>el.disabled=done);document.querySelectorAll('.receipt-words-input').forEach(el=>el.readOnly=done);$('saveBtn').disabled=done;$('saveBtn').textContent=done?'บันทึกแล้ว (เปิดดู)':'บันทึกใบเสร็จ';$('saveBtn').style.opacity=done?'.55':'1';$('editBtn').hidden=!done||!editingId;$('cancelEditBtn').hidden=true}
 function beginEdit(){if(!editingId)return;const record=records.find(r=>r.id===editingId);if(!record)return;editMode=true;setFinalized(false);$('saveBtn').textContent='บันทึกการแก้ไข';$('editBtn').hidden=true;$('cancelEditBtn').hidden=false;$('number').focus()}
 function cancelEdit(){const record=records.find(r=>r.id===editingId);if(record)loadForm(record);else fresh()}
-function fresh(){editingId=null;editMode=false;setFinalized(false);$('receiptForm').reset();$('amountWords').value='';const date=today();$('issueDate').value=date;const d=new Date(date+'T12:00:00');$('rentMonth').value=months[d.getMonth()];$('rentYear').value=String(d.getFullYear()+543);$('number').value=nextNumber();$('receiptColor').value=localStorage.getItem(KEY+'-default-color')||'pink';updatePreview();$('payer').focus()}
+function fresh(){editingId=null;editMode=false;setFinalized(false);$('receiptForm').reset();$('amountWords').value='';const date=today();$('issueDate').value=date;const d=new Date(date+'T12:00:00');$('rentMonth').value=months[d.getMonth()];$('rentYear').value=String(d.getFullYear()+543);$('number').value=nextNumber();$('receiptColor').value=localStorage.getItem(KEY+'-default-color')||'pink';$('receiptStyle').value=localStorage.getItem(KEY+'-default-style')||'classic';updatePreview();$('payer').focus()}
 function refreshPeople(){const prev=$('personFilter').value;const people=[...new Set(records.map(r=>(r.payer||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));$('personFilter').innerHTML='<option value="">ทุกคน</option>'+people.map(p=>`<option value="${safe(p)}">${safe(p)}</option>`).join('');$('personFilter').value=people.includes(prev)?prev:'';$('savedPayers').innerHTML=people.map(p=>`<option value="${safe(p)}"></option>`).join('')}
 function renderTable(){refreshPeople();const person=$('personFilter').value;const q=$('search').value.toLowerCase().trim();let filtered=records.filter(r=>(!person||r.payer===person)&&[r.book,r.number,r.payer,r.house,r.rentMonth,r.rentYear,r.collector].join(' ').toLowerCase().includes(q));$('personSummary').textContent=(person||'ทุกคน')+' — '+filtered.length+' ใบ / รวม '+currency(filtered.reduce((sum,r)=>sum+Number(r.amount||0),0))+' บาท';filtered.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));$('recordsBody').innerHTML=filtered.length?filtered.map(r=>`<tr><td>${safe(r.book)} / ${safe(displayNumber(r.number))}</td><td>${safe(formatDate(r.issueDate).join(' '))}</td><td>${safe(r.payer)}</td><td>${safe(r.house)}</td><td>${safe(r.rentMonth)} ${safe(r.rentYear)}</td><td style="white-space:nowrap">${currency(r.amount)}</td><td style="white-space:nowrap">${syncLabel(r.id)}</td><td style="white-space:nowrap"><button data-action="edit" data-id="${safe(r.id)}">เปิดดู / แก้ไข / พิมพ์</button> <button data-action="del" data-id="${safe(r.id)}" class="danger">ลบ</button></td></tr>`).join(''):'<tr><td class="empty" colspan="8">ยังไม่มีข้อมูลใบเสร็จ</td></tr>'}
-function loadForm(r){editingId=r.id;editMode=false;['book','number','issueDate','payer','house','rentMonth','rentYear','amount','amountWords','collector','receiptColor'].forEach(k=>$(k).value=r[k]??'');$('number').value=displayNumber(r.number);$('amountWords').value=r.amountWords??(r.amount!==''?bahtWords(r.amount):'');setFinalized(true);updatePreview();window.scrollTo({top:0,behavior:'smooth'})}
+function loadForm(r){editingId=r.id;editMode=false;['book','number','issueDate','payer','house','rentMonth','rentYear','amount','amountWords','collector','receiptColor','receiptStyle'].forEach(k=>$(k).value=r[k]??'');$('number').value=displayNumber(r.number);$('receiptStyle').value=r.receiptStyle||'classic';$('amountWords').value=r.amountWords??(r.amount!==''?bahtWords(r.amount):'');setFinalized(true);updatePreview();window.scrollTo({top:0,behavior:'smooth'})}
 $('rentMonth').innerHTML=months.map(m=>`<option>${m}</option>`).join('');
 function profiles(){try{const arr=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}}
 function storeProfiles(arr){localStorage.setItem(PROFILES_KEY,JSON.stringify(arr))}
@@ -179,7 +254,7 @@ $('amount').addEventListener('input',()=>{$('amountWords').value=$('amount').val
   $('amountWords').value=value;
   document.querySelectorAll('.receipt-words-input').forEach(other=>{if(other!==e.target)other.value=value});
 });
-$('receiptForm').addEventListener('input',updatePreview);$('receiptForm').addEventListener('change',updatePreview);$('receiptColor').addEventListener('change',()=>localStorage.setItem(KEY+'-default-color',$('receiptColor').value));
+$('receiptForm').addEventListener('input',updatePreview);$('receiptForm').addEventListener('change',updatePreview);$('receiptColor').addEventListener('change',()=>localStorage.setItem(KEY+'-default-color',$('receiptColor').value));$('receiptStyle').addEventListener('change',()=>localStorage.setItem(KEY+'-default-style',$('receiptStyle').value));
 $('editBtn').addEventListener('click',beginEdit);
 $('cancelEditBtn').addEventListener('click',cancelEdit);
 $('receiptForm').addEventListener('submit',e=>{
