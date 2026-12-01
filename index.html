@@ -151,19 +151,20 @@ small,.muted{color:#64748b}.tip{margin:12px 0 0;color:#697586;font-size:12px;lin
 .receipt.style-monochrome .stamp{border-color:#555!important;color:#222!important}
 .receipt.style-monochrome .caption{color:#333!important}
 /* Visible to all users (including the profile selection screen), never printed. */
-#adminNotice{position:fixed;right:14px;top:12px;z-index:1100;width:min(340px,calc(100vw - 28px));padding:11px 14px;border:1px solid #f4c36b;border-left:5px solid #ba7116;border-radius:9px;background:#fffbeb;color:#563809;box-shadow:0 4px 15px #0002;line-height:1.5;overflow-wrap:anywhere}
+#adminNotice{position:static;flex:0 1 340px;max-width:100%;padding:9px 12px;border:1px solid #f4c36b;border-left:5px solid #ba7116;border-radius:9px;background:#fffbeb;color:#563809;line-height:1.5;overflow-wrap:anywhere}
 #adminNotice[hidden]{display:none!important}
 #adminNotice.notice-info{background:#f0f7ff;border-color:#a5c6ee;border-left-color:#296bb0;color:#163f6e}
 #adminNotice.notice-danger{background:#fff1f2;border-color:#f1adb6;border-left-color:#bc283b;color:#85202d}
 #adminNoticeTitle{display:block;font-size:13px;font-weight:700;margin-bottom:3px}
 #adminNoticeMessage{font-size:12px;white-space:pre-wrap}
-header{padding-right:365px}
-@media(max-width:700px){#adminNotice{top:8px;right:8px;left:8px;width:auto;padding:8px 10px}header{padding:92px 16px 16px}#profileGate{padding-top:85px}}
+body>header{display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:88px;padding:14px 24px}
+.header-brand{min-width:0}
+@media(max-width:700px){body>header{flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px}#adminNotice{flex:none;width:100%;padding:8px 10px}#profileGate{padding-top:0}}
 @media print{#adminNotice{display:none!important}}
 </style>
 </head>
 <body>
-<aside id="adminNotice" class="notice-info" role="status" aria-live="polite" hidden><strong id="adminNoticeTitle"></strong><div id="adminNoticeMessage"></div></aside>
+<header><div class="header-brand"><h1>ใบเสร็จรับเงินค่าเช่า</h1><p>กรอกข้อมูล • บันทึกประวัติ • พิมพ์ต้นฉบับและคู่สำเนา</p></div><aside id="adminNotice" class="notice-info" role="status" aria-live="polite" hidden><strong id="adminNoticeTitle"></strong><div id="adminNoticeMessage"></div></aside></header>
 <script>
 (function(){
   const c=window.RENT_RECEIPT_ADMIN_NOTICE;
@@ -175,7 +176,6 @@ header{padding-right:365px}
   box.hidden=false;
 })();
 </script>
-<header><h1>ใบเสร็จรับเงินค่าเช่า</h1><p>กรอกข้อมูล • บันทึกประวัติ • พิมพ์ต้นฉบับและคู่สำเนา</p></header>
 <div class="account-strip"><span>ผู้ใช้งานปัจจุบัน: <span id="currentProfile">—</span> <span id="offlineStatus" role="status" aria-live="polite" style="margin-left:10px;font-size:12px;color:#475569">กำลังตรวจสอบสถานะออฟไลน์…</span></span><button type="button" id="switchProfile">เปลี่ยนผู้ใช้งาน</button></div>
 <div id="profileGate"><div class="profile-card"><h2>ระบุผู้ใช้งานก่อนเข้าโปรแกรม</h2><p>แต่ละโปรไฟล์จะมีประวัติใบเสร็จและเลขที่ของตัวเอง แยกกันในเบราว์เซอร์นี้</p><label for="profileSelect">ชื่อผู้ใช้งานที่มีอยู่</label><select id="profileSelect"></select><div class="actions"><button type="button" class="primary" id="enterProfile">เข้าใช้งาน</button><button type="button" class="danger" id="deleteProfile">ลบชื่อผู้ใช้งาน</button></div><p class="tip" style="color:#a52236">การลบชื่อผู้ใช้งานจะลบประวัติใบเสร็จของโปรไฟล์นั้นในเครื่องนี้ด้วย กรุณาสำรองข้อมูล JSON ก่อนลบ</p><hr style="border:0;border-top:1px solid #e6e6e6;margin:18px 0"><label for="newProfileName">เพิ่มชื่อผู้ใช้งานใหม่</label><input id="newProfileName" maxlength="70" placeholder="เช่น ชื่อผู้ใช้งานหรือชื่อร้าน"><div class="actions"><button type="button" id="createProfile">สร้างและเข้าใช้งาน</button></div><div class="usage-consent" role="note"><strong>แจ้งการบันทึกการเข้าใช้งานอัตโนมัติ:</strong> เมื่อเลือกชื่อแล้วเข้าโปรแกรม ระบบจะบันทึกชื่อโปรไฟล์ วันที่และเวลาเข้าใช้งาน และรหัสอุปกรณ์แบบสุ่ม เพื่อแสดงในรายงานส่วนตัวของผู้ดูแลระบบ หากไม่มีอินเทอร์เน็ตจะเก็บรายการรอส่งไว้ในเครื่องและพยายามส่งเมื่อกลับมาออนไลน์ โดยไม่ส่งชื่อผู้ชำระ ค่าเช่า หรือรายละเอียดใบเสร็จ</div><p style="font-size:12px">หมายเหตุ: เป็นการระบุชื่อผู้ใช้งาน ไม่ใช่บัญชีที่มีรหัสผ่าน ผู้ใช้เครื่องเดียวกันอาจเลือกชื่อของผู้อื่นได้ ข้อมูลไม่ซิงก์ข้ามเครื่อง ควรสำรอง JSON แยกแต่ละโปรไฟล์</p></div></div>
 <main>
