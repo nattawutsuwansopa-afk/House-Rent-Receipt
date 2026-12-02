@@ -4,5 +4,5 @@ window.RENT_RECEIPT_ADMIN_NOTICE = {
   enabled: true,           // false = ซ่อนประกาศ
   level: "info",          // info, warning, danger
   title: "ประกาศจากผู้ดูแลระบบ",
-  message: "หากพบปัญหาในการใช้งาน กรุณาติดต่อผู้ดูแลระบบ พ.อ.อ.ณัฐวุฒิ สุวรรณโสภา ID.LINE nattawut0915 09 5496 4949"
+  message: "หากพบปัญหาในการใช้งาน กรุณาติดต่อผู้ดูแลระบบ"
 };

@@ -168,6 +168,16 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 .receipt .receipt-title{font-weight:700;font-size:21px}
 .receipt .receipt-words-input{font-size:12px;font-weight:400}
 .receipt .receiver-sign .caption.receipt-label{font-size:14px;font-weight:700}
+
+/* Print multiple payers' receipts on a single A4 sheet, three 175 x 88 mm receipts per page. */
+#batchPrintPages{display:none}
+@media print{
+ body.batch-print-mode>header,body.batch-print-mode>main,body.batch-print-mode>.account-strip,body.batch-print-mode>#profileGate,body.batch-print-mode>#adminNotice{display:none!important}
+ body.batch-print-mode #batchPrintPages{display:block!important;width:100%!important;margin:0!important;padding:0!important}
+ body.batch-print-mode .batch-page{display:flex!important;flex-direction:column;align-items:center;gap:3mm;width:100%;height:273mm;box-sizing:border-box;break-after:page;page-break-after:always;overflow:hidden}
+ body.batch-print-mode .batch-page:last-child{break-after:auto;page-break-after:auto}
+ body.batch-print-mode .batch-page .receipt{display:block!important;position:relative!important;width:175mm!important;height:88mm!important;min-height:88mm!important;flex:none!important;break-inside:avoid;page-break-inside:avoid;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+}
 </style>
 </head>
 <body>
@@ -205,8 +215,10 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 <section class="panel records" style="grid-column:1/-1"><div class="preview-toolbar"><h2 style="margin:0">ประวัติการออกใบเสร็จ</h2><div class="actions" style="margin:0"><button id="exportBtn" class="dark">สำรองข้อมูล (.json)</button><button id="importBtn">นำเข้าข้อมูล</button><input type="file" accept="application/json,.json" id="importFile" hidden></div></div>
 <div class="two"><div class="field"><label for="personFilter">แยกประวัติตามชื่อผู้ชำระ</label><select id="personFilter"><option value="">ทุกคน</option></select></div><div class="field"><label for="personSummary">สรุปตามรายบุคคล</label><div id="personSummary" class="person-summary">ทุกรายการ</div></div></div>
 <div class="field"><input id="search" placeholder="ค้นหาจากเลขที่, ชื่อ, บ้านเลขที่, เดือน..."></div>
-<div class="tablewrap"><table><thead><tr><th>เลขที่</th><th>วันที่</th><th>ผู้ชำระ</th><th>บ้านเลขที่</th><th>เดือนที่ชำระ</th><th>จำนวนเงิน</th><th>การจัดเก็บ</th><th>จัดการ</th></tr></thead><tbody id="recordsBody"></tbody></table></div></section>
+<div class="actions screen-only" style="margin:10px 0"><button type="button" id="selectAllReceipts">เลือกทั้งหมดที่แสดง</button><button type="button" id="clearReceiptSelection">ล้างการเลือก</button><label for="batchKind" style="align-self:center">ประเภทใบเสร็จ</label><select id="batchKind" style="width:auto"><option value="original">ต้นฉบับ</option><option value="copy">สำเนา</option></select><button type="button" class="primary" id="batchPrint">พิมพ์ใบเสร็จที่เลือก (<span id="batchCount">0</span> ใบ)</button></div>
+<div class="tablewrap"><table><thead><tr><th>เลือก</th><th>เลขที่</th><th>วันที่</th><th>ผู้ชำระ</th><th>บ้านเลขที่</th><th>เดือนที่ชำระ</th><th>จำนวนเงิน</th><th>การจัดเก็บ</th><th>จัดการ</th></tr></thead><tbody id="recordsBody"></tbody></table></div></section>
 </main>
+<div id="batchPrintPages" aria-hidden="true"></div>
 <script>
 (()=>{'use strict';
 // Owner-only aggregate access log: receipt data never leaves the browser.
@@ -228,7 +240,7 @@ async function flushUsage(){if(sendingUsage||!navigator.onLine||!usageEnabled()|
  }}catch(e){console.warn('usage log will retry online',e)}finally{sendingUsage=false}}
 window.addEventListener('online',flushUsage);
 const LEGACY_KEY='rent-receipts-v1';const PROFILES_KEY='rent-receipt-profiles-v1';let KEY=LEGACY_KEY;let activeProfile=null;const months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-const $=id=>document.getElementById(id);let records=[],editingId=null,editMode=false;
+const $=id=>document.getElementById(id);let records=[],editingId=null,editMode=false;const batchSelection=new Set();
 const usedNumbersKey=()=>KEY+'-used-numbers';
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
 function safe(str){return String(str??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -259,14 +271,14 @@ function beginEdit(){if(!editingId)return;const record=records.find(r=>r.id===ed
 function cancelEdit(){const record=records.find(r=>r.id===editingId);if(record)loadForm(record);else fresh()}
 function fresh(){editingId=null;editMode=false;setFinalized(false);$('receiptForm').reset();$('amountWords').value='';const date=today();$('issueDate').value=date;const d=new Date(date+'T12:00:00');$('rentMonth').value=months[d.getMonth()];$('rentYear').value=String(d.getFullYear()+543);$('number').value=nextNumber();$('receiptColor').value=localStorage.getItem(KEY+'-default-color')||'pink';$('receiptStyle').value=localStorage.getItem(KEY+'-default-style')||'classic';updatePreview();$('payer').focus()}
 function refreshPeople(){const prev=$('personFilter').value;const people=[...new Set(records.map(r=>(r.payer||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'th'));$('personFilter').innerHTML='<option value="">ทุกคน</option>'+people.map(p=>`<option value="${safe(p)}">${safe(p)}</option>`).join('');$('personFilter').value=people.includes(prev)?prev:'';$('savedPayers').innerHTML=people.map(p=>`<option value="${safe(p)}"></option>`).join('')}
-function renderTable(){refreshPeople();const person=$('personFilter').value;const q=$('search').value.toLowerCase().trim();let filtered=records.filter(r=>(!person||r.payer===person)&&[r.book,r.number,r.payer,r.house,r.rentMonth,r.rentYear,r.collector].join(' ').toLowerCase().includes(q));$('personSummary').textContent=(person||'ทุกคน')+' — '+filtered.length+' ใบ / รวม '+currency(filtered.reduce((sum,r)=>sum+Number(r.amount||0),0))+' บาท';filtered.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));$('recordsBody').innerHTML=filtered.length?filtered.map(r=>`<tr><td>${safe(r.book)} / ${safe(displayNumber(r.number))}</td><td>${safe(formatDate(r.issueDate).join(' '))}</td><td>${safe(r.payer)}</td><td>${safe(r.house)}</td><td>${safe(r.rentMonth)} ${safe(r.rentYear)}</td><td style="white-space:nowrap">${currency(r.amount)}</td><td style="white-space:nowrap">${syncLabel(r.id)}</td><td style="white-space:nowrap"><button data-action="edit" data-id="${safe(r.id)}">เปิดดู / แก้ไข / พิมพ์</button> <button data-action="del" data-id="${safe(r.id)}" class="danger">ลบ</button></td></tr>`).join(''):'<tr><td class="empty" colspan="8">ยังไม่มีข้อมูลใบเสร็จ</td></tr>'}
+function renderTable(){batchSelection.forEach(id=>{if(!records.some(r=>r.id===id))batchSelection.delete(id)});$('batchCount').textContent=String(batchSelection.size);refreshPeople();const person=$('personFilter').value;const q=$('search').value.toLowerCase().trim();let filtered=records.filter(r=>(!person||r.payer===person)&&[r.book,r.number,r.payer,r.house,r.rentMonth,r.rentYear,r.collector].join(' ').toLowerCase().includes(q));$('personSummary').textContent=(person||'ทุกคน')+' — '+filtered.length+' ใบ / รวม '+currency(filtered.reduce((sum,r)=>sum+Number(r.amount||0),0))+' บาท';filtered.sort((a,b)=>(b.updatedAt||'').localeCompare(a.updatedAt||''));$('recordsBody').innerHTML=filtered.length?filtered.map(r=>`<tr><td><input class="batch-select" type="checkbox" data-receipt-id="${safe(r.id)}" ${batchSelection.has(r.id)?'checked':''} aria-label="เลือกใบเสร็จของ ${safe(r.payer)}" style="width:18px;height:18px"></td><td>${safe(r.book)} / ${safe(displayNumber(r.number))}</td><td>${safe(formatDate(r.issueDate).join(' '))}</td><td>${safe(r.payer)}</td><td>${safe(r.house)}</td><td>${safe(r.rentMonth)} ${safe(r.rentYear)}</td><td style="white-space:nowrap">${currency(r.amount)}</td><td style="white-space:nowrap">${syncLabel(r.id)}</td><td style="white-space:nowrap"><button data-action="edit" data-id="${safe(r.id)}">เปิดดู / แก้ไข / พิมพ์</button> <button data-action="del" data-id="${safe(r.id)}" class="danger">ลบ</button></td></tr>`).join(''):'<tr><td class="empty" colspan="9">ยังไม่มีข้อมูลใบเสร็จ</td></tr>'}
 function loadForm(r){editingId=r.id;editMode=false;['book','number','issueDate','payer','house','rentMonth','rentYear','amount','amountWords','collector','receiptColor','receiptStyle'].forEach(k=>$(k).value=r[k]??'');$('number').value=displayNumber(r.number);$('receiptStyle').value=r.receiptStyle||'classic';$('amountWords').value=r.amountWords??(r.amount!==''?bahtWords(r.amount):'');setFinalized(true);updatePreview();window.scrollTo({top:0,behavior:'smooth'})}
 $('rentMonth').innerHTML=months.map(m=>`<option>${m}</option>`).join('');
 function profiles(){try{const arr=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}}
 function storeProfiles(arr){localStorage.setItem(PROFILES_KEY,JSON.stringify(arr))}
 function refreshProfileList(){const arr=profiles();const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}
 function showGate(){refreshProfileList();$('profileGate').hidden=false;}
-function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];editingId=null;editMode=false;readRecords();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;recordUsage(pr);}
+function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;recordUsage(pr);}
 if(localStorage.getItem(LEGACY_KEY)!==null&&!profiles().some(p=>p.id==='legacy')){const arr=profiles();arr.unshift({id:'legacy',name:'ข้อมูลเดิม'});storeProfiles(arr)}
 $('deleteProfile').onclick=()=>{
   const id=$('profileSelect').value;
@@ -363,6 +375,28 @@ $('receiptForm').addEventListener('submit',e=>{
 });
 
 $('newBtn').addEventListener('click',fresh);$('search').addEventListener('input',renderTable);$('personFilter').addEventListener('change',renderTable);
+$('recordsBody').addEventListener('change',e=>{if(!e.target.matches('.batch-select'))return;const id=e.target.dataset.receiptId;if(e.target.checked)batchSelection.add(id);else batchSelection.delete(id);$('batchCount').textContent=String(batchSelection.size)});
+$('selectAllReceipts').onclick=()=>{document.querySelectorAll('.batch-select').forEach(cb=>{cb.checked=true;batchSelection.add(cb.dataset.receiptId)});$('batchCount').textContent=String(batchSelection.size)};
+$('clearReceiptSelection').onclick=()=>{batchSelection.clear();document.querySelectorAll('.batch-select').forEach(cb=>cb.checked=false);$('batchCount').textContent='0'};
+function printSelectedReceipts(){
+ const chosen=records.filter(r=>batchSelection.has(r.id));
+ if(!chosen.length)return alert('กรุณาเลือกใบเสร็จจากตารางประวัติอย่างน้อย 1 ใบ');
+ const kind=$('batchKind').value;
+ const area=$('batchPrintPages');area.replaceChildren();
+ const keys=['--receipt-ink','--receipt-paper','--receipt-border','--receipt-dot','--ornament-filter'];
+ chosen.forEach((r,i)=>{
+   if(i%3===0){const page=document.createElement('div');page.className='batch-page';area.appendChild(page)}
+   const el=document.createElement('div');el.className='receipt style-'+(['classic','modern','formal','minimal','official','executive','ledger','certificate','corporate','monochrome'].includes(r.receiptStyle)?r.receiptStyle:'classic');
+   el.dataset.kind=kind;el.innerHTML=renderReceipt(r,kind);
+   const palette=PALETTES[r.receiptColor]||PALETTES.pink;
+   keys.forEach((k,j)=>el.style.setProperty(k,palette[j]));
+   area.lastElementChild.appendChild(el);
+ });
+ document.body.classList.add('batch-print-mode');
+ window.print();
+}
+$('batchPrint').onclick=printSelectedReceipts;
+window.addEventListener('afterprint',()=>{document.body.classList.remove('batch-print-mode');$('batchPrintPages').replaceChildren()});
 $('recordsBody').addEventListener('click',e=>{const b=e.target.closest('button[data-id]');if(!b)return;const r=records.find(x=>x.id===b.dataset.id);if(!r)return;if(b.dataset.action==='edit'){loadForm(r);return}if(confirm(`ลบใบเสร็จเลขที่ ${r.number} ของ ${r.payer} ใช่หรือไม่?`)){const old=records;records=records.filter(x=>x.id!==r.id);if(!saveRecords()){records=old;return}if(editingId===r.id)fresh();renderTable();}});
 
 function doPrint(both){document.querySelectorAll('.receipt').forEach(el=>el.classList.toggle('print-selected',both||el.dataset.kind==='original'));window.print()}
