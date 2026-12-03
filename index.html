@@ -269,7 +269,8 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
   <div class="field"><label for="tenantAmount">ค่าเช่าประจำ (บาท)</label><input id="tenantAmount" type="number" min="0" step="0.01" placeholder="3000"></div>
   <div class="field"><label for="tenantBook">เล่มที่เริ่มต้น (ไม่บังคับ)</label><input id="tenantBook" placeholder="เช่น 1"></div>
  </div>
- <div class="actions"><button type="button" id="saveTenant" class="primary">บันทึกผู้เช่า</button><button type="button" id="clearTenant">ล้างช่องกรอก</button><span class="muted" id="tenantEditingLabel"></span></div>
+ <div class="actions"><button type="button" id="saveTenant" class="primary">บันทึกผู้เช่า</button><button type="button" id="syncTenantHistory">ดึงผู้เช่าจากประวัติใบเสร็จ</button><button type="button" id="clearTenant">ล้างช่องกรอก</button><span class="muted" id="tenantEditingLabel"></span></div>
+ <p class="tip" id="tenantSyncNote">ระบบนำชื่อ บ้านเลขที่ ยอดเงิน และเล่มที่จากใบเสร็จที่บันทึกแล้วมาเติมทะเบียนโดยอัตโนมัติในโปรไฟล์นี้ ข้อมูลทะเบียนที่แก้เองจะไม่ถูกเขียนทับ • ยอดเงินจากประวัติเป็นค่าตั้งต้น กรุณาตรวจสอบก่อนใช้ออกใบเสร็จครั้งถัดไป</p>
  <div class="tablewrap"><table><thead><tr><th>ชื่อผู้เช่า</th><th>บ้านเลขที่</th><th>ค่าเช่าประจำ</th><th>เล่มที่</th><th>จัดการ</th></tr></thead><tbody id="tenantsBody"><tr><td colspan="5">ยังไม่มีผู้เช่า</td></tr></tbody></table></div>
 </section>
 <section class="panel management-panel" style="grid-column:1/-1" id="monthlySection" data-workspace-view="monthly">
@@ -372,8 +373,38 @@ function loadForm(r){editingId=r.id;editMode=false;['book','number','issueDate',
 // New local-only tenant registry and monthly reporting (scoped to active profile).
 let tenants=[],tenantEditingId=null;
 const tenantStorageKey=()=>KEY+'-tenant-registry-v1';
-function loadTenants(){try{const data=JSON.parse(localStorage.getItem(tenantStorageKey())||'[]');tenants=Array.isArray(data)?data:[]}catch{tenants=[]}tenantEditingId=null;clearTenantForm();renderTenants()}
+function loadTenants(){try{const data=JSON.parse(localStorage.getItem(tenantStorageKey())||'[]');tenants=Array.isArray(data)?data:[]}catch{tenants=[]}tenantEditingId=null;clearTenantForm();syncTenantsFromHistory();renderTenants()}
 function persistTenants(){try{localStorage.setItem(tenantStorageKey(),JSON.stringify(tenants));return true}catch{alert('บันทึกทะเบียนผู้เช่าไม่สำเร็จ กรุณาตรวจพื้นที่เก็บข้อมูล');return false}}
+// Synchronize only within the active local profile. Manual tenant edits always win.
+function tenantIdentity(name,house){return JSON.stringify([canonicalPayer(name),String(house||'').trim().toLocaleLowerCase('th')])}
+function syncTenantsFromHistory(){
+  if(!activeProfile)return {created:0,updated:0};
+  const latest=new Map();
+  for(const r of records){
+    if(!String(r.payer||'').trim()||!String(r.house||'').trim())continue;
+    const key=tenantIdentity(r.payer,r.house);
+    const at=String(r.updatedAt||r.createdAt||r.issueDate||'');
+    const old=latest.get(key);
+    if(!old||at>old.at)latest.set(key,{receipt:r,at});
+  }
+  const previous=tenants.map(t=>({...t}));
+  let created=0,updated=0;
+  for(const [identity,{receipt:r,at}] of latest){
+    const index=tenants.findIndex(t=>tenantIdentity(t.name,t.house)===identity);
+    const fields={name:r.payer.trim(),house:r.house.trim(),amount:String(r.amount??''),book:String(r.book??'')};
+    if(index<0){tenants.push({...fields,id:randomToken(),source:'history',sourceUpdatedAt:at});created++;continue}
+    const existing=tenants[index];
+    if(existing.source!=='history'||String(existing.sourceUpdatedAt||'')>=at)continue;
+    tenants[index]={...existing,...fields,sourceUpdatedAt:at};updated++;
+  }
+  if((created||updated)&&!persistTenants()){tenants=previous;return {created:0,updated:0,error:true}}
+  return {created,updated};
+}
+$('syncTenantHistory').onclick=()=>{
+  if(!activeProfile)return alert('กรุณาเลือกโปรไฟล์ก่อน');
+  const result=syncTenantsFromHistory();renderTenants();
+  if(!result.error)alert(`ซิงก์ทะเบียนผู้เช่าแล้ว: เพิ่มใหม่ ${result.created} รายการ / อัปเดตจากประวัติ ${result.updated} รายการ\nทะเบียนที่แก้ไขด้วยตัวเองจะไม่ถูกเขียนทับ`);
+};
 function clearTenantForm(){tenantEditingId=null;['tenantName','tenantHouse','tenantAmount','tenantBook'].forEach(k=>$(k).value='');$('tenantEditingLabel').textContent=''}
 function renderTenants(){const prev=$('tenantPicker').value;$('tenantPicker').innerHTML='<option value="">— เลือกผู้เช่า —</option>'+tenants.map(t=>`<option value="${safe(t.id)}">${safe(t.name)} — ${safe(t.house)}</option>`).join('');$('tenantPicker').value=tenants.some(t=>t.id===prev)?prev:'';$('tenantsBody').innerHTML=tenants.length?tenants.map(t=>`<tr><td>${safe(t.name)}</td><td>${safe(t.house)}</td><td>${currency(t.amount)}</td><td>${safe(t.book||'—')}</td><td><button type="button" data-tenant-action="use" data-id="${safe(t.id)}">ออกใบเสร็จ</button> <button type="button" data-tenant-action="edit" data-id="${safe(t.id)}">แก้ไข</button> <button type="button" class="danger" data-tenant-action="delete" data-id="${safe(t.id)}">ลบ</button></td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีข้อมูลผู้เช่า</td></tr>';renderManagement()}
 function applyTenant(id){const t=tenants.find(x=>x.id===id);if(!t)return alert('กรุณาเลือกผู้เช่า');if(editingId&&!editMode)return alert('กด “สร้างใบใหม่” ก่อนเลือกผู้เช่า');$('payer').value=t.name;$('house').value=t.house;$('amount').value=t.amount;$('amountWords').value=bahtWords(t.amount);if(t.book)$('book').value=t.book; // next available number scoped to this payer/book
@@ -381,7 +412,7 @@ let max=0;for(const k of [...records.map(serialKey),...usedSerials()]){try{const
 $('number').value=String(max+1);updatePreview();$('payer').focus()}
 $('applyTenant').onclick=() => applyTenant($('tenantPicker').value);
 $('clearTenant').onclick=clearTenantForm;
-$('saveTenant').onclick=()=>{if(!activeProfile)return alert('กรุณาเข้าโปรไฟล์ก่อน');const t={name:$('tenantName').value.trim(),house:$('tenantHouse').value.trim(),amount:$('tenantAmount').value.trim(),book:$('tenantBook').value.trim()};if(!t.name||!t.house||t.amount===''||!Number.isFinite(Number(t.amount))||Number(t.amount)<0)return alert('กรุณาระบุชื่อ บ้านเลขที่ และค่าเช่าให้ถูกต้อง');if(tenants.some(x=>x.id!==tenantEditingId&&canonicalPayer(x.name)===canonicalPayer(t.name)&&x.house.trim()===t.house))return alert('ชื่อนี้และบ้านเลขที่นี้อยู่ในทะเบียนแล้ว');const backup=tenants.map(x=>({...x}));if(tenantEditingId){const i=tenants.findIndex(x=>x.id===tenantEditingId);if(i<0)return;tenants[i]={...tenants[i],...t}}else tenants.push({...t,id:randomToken()});if(!persistTenants()){tenants=backup;return}clearTenantForm();renderTenants()};
+$('saveTenant').onclick=()=>{if(!activeProfile)return alert('กรุณาเข้าโปรไฟล์ก่อน');const t={name:$('tenantName').value.trim(),house:$('tenantHouse').value.trim(),amount:$('tenantAmount').value.trim(),book:$('tenantBook').value.trim()};if(!t.name||!t.house||t.amount===''||!Number.isFinite(Number(t.amount))||Number(t.amount)<0)return alert('กรุณาระบุชื่อ บ้านเลขที่ และค่าเช่าให้ถูกต้อง');if(tenants.some(x=>x.id!==tenantEditingId&&canonicalPayer(x.name)===canonicalPayer(t.name)&&x.house.trim()===t.house))return alert('ชื่อนี้และบ้านเลขที่นี้อยู่ในทะเบียนแล้ว');const backup=tenants.map(x=>({...x}));if(tenantEditingId){const i=tenants.findIndex(x=>x.id===tenantEditingId);if(i<0)return;tenants[i]={...tenants[i],...t,source:'manual'}}else tenants.push({...t,id:randomToken(),source:'manual'});if(!persistTenants()){tenants=backup;return}clearTenantForm();renderTenants()};
 $('tenantsBody').addEventListener('click',e=>{const b=e.target.closest('button[data-tenant-action]');if(!b)return;const t=tenants.find(x=>x.id===b.dataset.id);if(!t)return;const action=b.dataset.tenantAction;if(action==='use'){$('tenantPicker').value=t.id;fresh();applyTenant(t.id);showWorkspaceView('issue')}if(action==='edit'){tenantEditingId=t.id;['Name','House','Amount','Book'].forEach(k=>{$('tenant'+k).value=t[k.toLowerCase()]||''});$('tenantEditingLabel').textContent='กำลังแก้ไข: '+t.name}if(action==='delete'){if(!confirm('ลบผู้เช่า '+t.name+' ออกจากทะเบียน?\nใบเสร็จที่เคยบันทึกจะยังคงอยู่'))return;const old=tenants;tenants=tenants.filter(x=>x.id!==t.id);if(!persistTenants()){tenants=old;return}renderTenants()}});
 $('summaryMonth').innerHTML=months.map(m=>`<option>${m}</option>`).join('');
 $('summaryMonth').value=months[new Date().getMonth()];$('summaryYear').value=String(new Date().getFullYear()+543);
@@ -504,13 +535,13 @@ $('receiptForm').addEventListener('submit',e=>{
     const index=records.findIndex(r=>r.id===original.id);records[index]=updated;
     if(!saveRecords()){records[index]=original;return}
     try{rememberSerial(updated)}catch{alert('แก้ไขแล้ว แต่ทะเบียนเลขที่ไม่สามารถสำรองได้ กรุณาสำรอง JSON')}
-    loadForm(updated);renderTable();alert('บันทึกการแก้ไขเรียบร้อยแล้ว');return;
+    syncTenantsFromHistory();renderTenants();loadForm(updated);renderTable();alert('บันทึกการแก้ไขเรียบร้อยแล้ว');return;
   }
   const row={...data,id:'r-'+Date.now()+'-'+Math.random().toString(36).slice(2),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),finalized:true};
   records.push(row);
   if(!saveRecords()){records.pop();return}
   try{rememberSerial(row)}catch{alert('บันทึกใบเสร็จแล้ว แต่สำรองทะเบียนเลขที่ไม่สำเร็จ กรุณาสำรองข้อมูล JSON')}
-  editingId=row.id;editMode=false;setFinalized(true);renderTable();
+  editingId=row.id;editMode=false;setFinalized(true);syncTenantsFromHistory();renderTenants();renderTable();
   alert('บันทึกใบเสร็จเลขที่ '+row.number+' เสร็จสิ้นในเครื่องนี้แล้ว\nสามารถเปิดดูและเลือกแก้ไขภายหลังได้');
 });
 
@@ -540,7 +571,7 @@ $('recordsBody').addEventListener('click',e=>{const b=e.target.closest('button[d
 function doPrint(both){document.querySelectorAll('.receipt').forEach(el=>el.classList.toggle('print-selected',both||el.dataset.kind==='original'));window.print()}
 $('printBoth').onclick=()=>doPrint(true);$('printOriginal').onclick=()=>doPrint(false);$('savePdfCopy').onclick=()=>{if(!editingId)return alert('กรุณาบันทึกหรือเปิดใบเสร็จที่บันทึกแล้วก่อน');document.querySelectorAll('.receipt').forEach(el=>el.classList.toggle('print-selected',el.dataset.kind==='copy'));alert('ในหน้าต่างพิมพ์ ให้เลือกปลายทาง “บันทึกเป็น PDF” และตั้งชื่อไฟล์ตามเลขที่ใบเสร็จ\nไฟล์ PDF จะเก็บในอุปกรณ์ของคุณ');window.print()};
 $('exportBtn').onclick=()=>{const data=JSON.stringify({format:'rent-receipts-v1',exportedAt:new Date().toISOString(),receipts:records,tenants:tenants},null,2);const blob=new Blob([data],{type:'application/json;charset=utf-8'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='rent-receipts-'+(activeProfile?.name||'profile').replace(/[^\p{L}\p{N}-]/gu,'_')+'-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
-$('importBtn').onclick=()=>$('importFile').click();$('importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=='rent-receipts-v1'||!Array.isArray(data.receipts)||!data.receipts.every(r=>r&&typeof r.id==='string'&&typeof r.number==='string'&&typeof r.payer==='string'))throw Error('รูปแบบไฟล์ไม่ถูกต้อง');if(!confirm(`นำเข้าข้อมูล ${data.receipts.length} รายการ? รายการที่มีรหัสเดิมจะถูกปรับปรุง และรายการใหม่จะถูกเพิ่ม`))return;const merged=new Map(records.map(r=>[r.id,r]));data.receipts.forEach(r=>merged.set(r.id,r));const candidate=[...merged.values()];const dup=findNumberConflicts(candidate);if(dup.length)throw Error('เลขที่ซ้ำในข้อมูลนำเข้า: '+dup[0]);const old=records;records=candidate;if(!saveRecords()){records=old;return}try{records.forEach(rememberSerial)}catch{}if(Array.isArray(data.tenants)){const oldTenants=tenants;tenants=data.tenants.filter(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.house==='string');if(!persistTenants()){tenants=oldTenants;return}renderTenants()}renderTable();alert('นำเข้าข้อมูลในเครื่องเรียบร้อยแล้ว');}catch(err){alert('นำเข้าไม่สำเร็จ: '+err.message)}finally{e.target.value=''}});
+$('importBtn').onclick=()=>$('importFile').click();$('importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());if(data.format!=='rent-receipts-v1'||!Array.isArray(data.receipts)||!data.receipts.every(r=>r&&typeof r.id==='string'&&typeof r.number==='string'&&typeof r.payer==='string'))throw Error('รูปแบบไฟล์ไม่ถูกต้อง');if(!confirm(`นำเข้าข้อมูล ${data.receipts.length} รายการ? รายการที่มีรหัสเดิมจะถูกปรับปรุง และรายการใหม่จะถูกเพิ่ม`))return;const merged=new Map(records.map(r=>[r.id,r]));data.receipts.forEach(r=>merged.set(r.id,r));const candidate=[...merged.values()];const dup=findNumberConflicts(candidate);if(dup.length)throw Error('เลขที่ซ้ำในข้อมูลนำเข้า: '+dup[0]);const old=records;records=candidate;if(!saveRecords()){records=old;return}try{records.forEach(rememberSerial)}catch{}if(Array.isArray(data.tenants)){const oldTenants=tenants;tenants=data.tenants.filter(t=>t&&typeof t.id==='string'&&typeof t.name==='string'&&typeof t.house==='string');if(!persistTenants()){tenants=oldTenants;return}}syncTenantsFromHistory();renderTenants();renderTable();alert('นำเข้าข้อมูลในเครื่องเรียบร้อยแล้ว');}catch(err){alert('นำเข้าไม่สำเร็จ: '+err.message)}finally{e.target.value=''}});
 })();
 </script>
 </body></html>
