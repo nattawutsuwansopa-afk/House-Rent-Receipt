@@ -444,6 +444,31 @@ downloadBlob(makeXlsx([['[Content_Types].xml',types],['_rels/.rels',rels],['xl/w
 window.addEventListener('afterprint',()=>{document.body.classList.remove('report-print-mode');$('reportPrintPages').replaceChildren()});
 
 $('rentMonth').innerHTML=months.map(m=>`<option>${m}</option>`).join('');
+
+// Keep the receipt date and rent period in the same month/year when users change either field.
+function alignRentPeriodToIssueDate(){
+  const value=$('issueDate').value;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value))return;
+  const [year,month]=value.split('-').map(Number);
+  if(month<1||month>12)return;
+  $('rentMonth').value=months[month-1];
+  $('rentYear').value=String(year+543);
+}
+function alignIssueDateToRentPeriod(){
+  const month=months.indexOf($('rentMonth').value)+1;
+  const buddhistYear=Number($('rentYear').value);
+  if(!month||!Number.isInteger(buddhistYear)||buddhistYear<2400||buddhistYear>2700)return;
+  const year=buddhistYear-543;
+  const current=$('issueDate').value;
+  const previousDay=/^\d{4}-\d{2}-\d{2}$/.test(current)?Number(current.slice(8)):new Date().getDate();
+  const lastDay=new Date(year,month,0).getDate();
+  const day=Math.min(Math.max(previousDay,1),lastDay);
+  $('issueDate').value=`${String(year).padStart(4,'0')}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+$('issueDate').addEventListener('change',alignRentPeriodToIssueDate);
+$('rentMonth').addEventListener('change',alignIssueDateToRentPeriod);
+$('rentYear').addEventListener('change',alignIssueDateToRentPeriod);
+
 function profiles(){try{const arr=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}}
 function storeProfiles(arr){localStorage.setItem(PROFILES_KEY,JSON.stringify(arr))}
 function refreshProfileList(){const arr=profiles();const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}

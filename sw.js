@@ -1,5 +1,5 @@
 /* Offline shell: caches only this GitHub Pages app, never receipt/user data. */
-const CACHE = 'rent-receipt-local-v14-tenant-history-sync';
+const CACHE = 'rent-receipt-local-v15-date-period-sync';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js', './admin-notice.js'];
 const SCOPE = new URL(self.registration.scope);
 
