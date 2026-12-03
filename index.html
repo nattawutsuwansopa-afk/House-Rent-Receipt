@@ -258,8 +258,9 @@ function saveRecords(){try{localStorage.setItem(KEY,JSON.stringify(records));ret
 function displayNumber(value){const str=String(value??'').trim();return /^\d+$/.test(str)?String(BigInt(str)):str}
 function canonicalBook(v){return String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('th')}
 function canonicalNumber(v){const s=String(v??'').trim();return /^\d+$/.test(s)?String(BigInt(s)):s.toLocaleLowerCase('th')}
-function serialKey(r){return JSON.stringify([canonicalBook(r.book),canonicalNumber(r.number)])}
-function findNumberConflicts(rows){const seen=new Set(),conflicts=[];for(const r of rows){const k=serialKey(r);if(seen.has(k))conflicts.push((r.book||'-')+'/'+displayNumber(r.number));seen.add(k)}return conflicts}
+function canonicalPayer(v){return String(v??'').trim().replace(/\s+/g,' ').toLocaleLowerCase('th')}
+function serialKey(r){return JSON.stringify([canonicalPayer(r.payer),canonicalBook(r.book),canonicalNumber(r.number)])}
+function findNumberConflicts(rows){const seen=new Set(),conflicts=[];for(const r of rows){const k=serialKey(r);if(seen.has(k))conflicts.push((r.payer||'-')+' : '+(r.book||'-')+'/'+displayNumber(r.number));seen.add(k)}return conflicts}
 function usedSerials(){try{return new Set(JSON.parse(localStorage.getItem(usedNumbersKey())||'[]'))}catch{return new Set()}}
 function rememberSerial(r){const a=usedSerials();a.add(serialKey(r));localStorage.setItem(usedNumbersKey(),JSON.stringify([...a]))}
 function serialInUse(r,exceptId=null,oldSerial=null){const key=serialKey(r);if(oldSerial===key)return records.some(x=>x.id!==exceptId&&serialKey(x)===key);return usedSerials().has(key)||records.some(x=>x.id!==exceptId&&serialKey(x)===key)}
@@ -351,7 +352,7 @@ $('receiptForm').addEventListener('submit',e=>{
   if(!Number.isFinite(Number(data.amount))||Number(data.amount)<0)return alert('กรุณาระบุจำนวนเงินที่ถูกต้อง');
   const original=editMode?records.find(r=>r.id===editingId):null;
   if(editMode&&!original)return alert('ไม่พบใบเสร็จที่ต้องการแก้ไข');
-  if(serialInUse(data,original?.id,original?serialKey(original):null))return alert('เล่มที่และเลขที่นี้เคยออกใบเสร็จแล้ว กรุณาใช้เลขที่อื่น');
+  if(serialInUse(data,original?.id,original?serialKey(original):null))return alert('ชื่อผู้ชำระรายนี้มีเล่มที่และเลขที่นี้แล้ว กรุณาใช้เลขที่อื่น');
   const sameMonth=records.find(r=>r.id!==original?.id&&sameRentPeriod(r,data));
   if(sameMonth&&!confirm('แจ้งเตือน: '+data.payer+' บ้านเลขที่ '+data.house+' มีใบเสร็จค่าเช่าเดือน '+data.rentMonth+' พ.ศ.'+data.rentYear+' แล้ว (เลขที่ '+displayNumber(sameMonth.number)+')\nต้องการ'+(editMode?'บันทึกการแก้ไข':'ออกใบเสร็จ')+'ซ้ำเดือนนี้จริงหรือไม่?'))return;
   if(editMode){
