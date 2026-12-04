@@ -1,6 +1,6 @@
 /* Offline shell: caches only this GitHub Pages app, never receipt/user data. */
-const CACHE = 'rent-receipt-local-v15-date-period-sync';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js', './admin-notice.js'];
+const CACHE = 'rent-receipt-local-v16-admin-maintenance';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js', './admin-notice.js', './system-status.js'];
 const SCOPE = new URL(self.registration.scope);
 
 self.addEventListener('install', event => {
@@ -24,13 +24,13 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
   // Network first for notices, cached version when offline; don't re-cache personal data.
-  if (url.pathname === new URL('./admin-notice.js', SCOPE).pathname) {
+  if (url.pathname === new URL('./admin-notice.js', SCOPE).pathname || url.pathname === new URL('./system-status.js', SCOPE).pathname) {
     event.respondWith(caches.open(CACHE).then(async cache => {
       try {
         const response = await fetch(req, {cache:'no-store'});
-        if (response.ok) { await cache.put('./admin-notice.js', response.clone()); return response; }
+        if (response.ok) { await cache.put(url.pathname.endsWith('system-status.js')?'./system-status.js':'./admin-notice.js', response.clone()); return response; }
       } catch (_) {}
-      return (await cache.match('./admin-notice.js')) || Response.error();
+      return (await cache.match(url.pathname.endsWith('system-status.js')?'./system-status.js':'./admin-notice.js')) || Response.error();
     }));
     return;
   }

@@ -6,6 +6,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <script src="./usage-config.js"></script>
 <script src="./admin-notice.js"></script>
+<script src="./system-status.js"></script>
 <style>
 :root{font-family:Tahoma,"Noto Sans Thai",sans-serif;color:#293446;background:#f4f5f8;font-size:14px}
 *{box-sizing:border-box}body{margin:0}header{padding:20px 25px;background:#7c2444;color:white}header h1{font-size:23px;margin:0 0 3px}header p{margin:0;opacity:.86}
@@ -218,6 +219,19 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 #receiptHistorySection td{vertical-align:middle}
 @media(max-width:700px){.workspace-tabs{gap:6px;padding:0 10px}.workspace-tab{flex:1 1 44%;padding:9px 7px;font-size:12px}#workspaceMain[data-active-view="history"]{padding:0 8px}#receiptHistorySection{padding:12px}#receiptHistorySection .tablewrap{max-height:calc(100vh - 330px)}}
 @media print{.workspace-tabs{display:none!important}}
+/* Local profile manager and public maintenance notice. Not a server-side access-control system. */
+#maintenanceScreen{position:fixed;inset:0;z-index:3000;background:#eef0f4;display:flex;align-items:center;justify-content:center;padding:20px}
+#maintenanceScreen[hidden]{display:none!important}
+.maintenance-card{width:min(650px,100%);background:white;padding:30px;border:1px solid #ecd4de;border-radius:16px;box-shadow:0 15px 55px #0002;text-align:center}
+.maintenance-card h2{color:#72213b;font-size:25px;margin:0 0 15px}
+.maintenance-card p{line-height:1.8;white-space:pre-wrap}
+#localAdminPanel[hidden]{display:none!important}
+#localAdminPanel{margin-top:12px;padding:14px;border:1px solid #e0d8df;border-radius:10px;background:#fff8fb}
+#localAdminPanel .admin-user{padding:10px 0;border-bottom:1px solid #eadfe5;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#localAdminPanel .admin-user:last-child{border-bottom:0}
+#localAdminPanel .admin-user .actions{margin:0}
+#localAdminPanel .admin-user strong{overflow-wrap:anywhere}
+@media print{#maintenanceScreen,#localAdminPanel{display:none!important}}
 </style>
 </head>
 <body>
@@ -234,7 +248,11 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 })();
 </script>
 <div class="account-strip"><span>ผู้ใช้งานปัจจุบัน: <span id="currentProfile">—</span> <span id="offlineStatus" role="status" aria-live="polite" style="margin-left:10px;font-size:12px;color:#475569">กำลังตรวจสอบสถานะออฟไลน์…</span></span><button type="button" id="switchProfile">เปลี่ยนผู้ใช้งาน</button></div>
-<div id="profileGate"><div class="profile-card"><h2>ระบุผู้ใช้งานก่อนเข้าโปรแกรม</h2><p>แต่ละโปรไฟล์จะมีประวัติใบเสร็จและเลขที่ของตัวเอง แยกกันในเบราว์เซอร์นี้</p><label for="profileSelect">ชื่อผู้ใช้งานที่มีอยู่</label><select id="profileSelect"></select><div class="actions"><button type="button" class="primary" id="enterProfile">เข้าใช้งาน</button><button type="button" class="danger" id="deleteProfile">ลบชื่อผู้ใช้งาน</button></div><p class="tip" style="color:#a52236">การลบชื่อผู้ใช้งานจะลบประวัติใบเสร็จของโปรไฟล์นั้นในเครื่องนี้ด้วย กรุณาสำรองข้อมูล JSON ก่อนลบ</p><hr style="border:0;border-top:1px solid #e6e6e6;margin:18px 0"><label for="newProfileName">เพิ่มชื่อผู้ใช้งานใหม่</label><input id="newProfileName" maxlength="70" placeholder="เช่น ชื่อผู้ใช้งานหรือชื่อร้าน"><div class="actions"><button type="button" id="createProfile">สร้างและเข้าใช้งาน</button></div><div class="usage-consent" role="note"><strong>แจ้งการบันทึกการเข้าใช้งานอัตโนมัติ:</strong> เมื่อเลือกชื่อแล้วเข้าโปรแกรม ระบบจะบันทึกชื่อโปรไฟล์ วันที่และเวลาเข้าใช้งาน และรหัสอุปกรณ์แบบสุ่ม เพื่อแสดงในรายงานส่วนตัวของผู้ดูแลระบบ หากไม่มีอินเทอร์เน็ตจะเก็บรายการรอส่งไว้ในเครื่องและพยายามส่งเมื่อกลับมาออนไลน์ โดยไม่ส่งชื่อผู้ชำระ ค่าเช่า หรือรายละเอียดใบเสร็จ</div><p style="font-size:12px">หมายเหตุ: เป็นการระบุชื่อผู้ใช้งาน ไม่ใช่บัญชีที่มีรหัสผ่าน ผู้ใช้เครื่องเดียวกันอาจเลือกชื่อของผู้อื่นได้ ข้อมูลไม่ซิงก์ข้ามเครื่อง ควรสำรอง JSON แยกแต่ละโปรไฟล์</p></div></div>
+<div id="maintenanceScreen" role="alert" aria-live="assertive" hidden><div class="maintenance-card"><h2>ระบบปิดปรับปรุงชั่วคราว</h2><p id="maintenanceMessage">ขณะนี้ระบบอยู่ระหว่างการปรับปรุง กรุณากลับมาใช้งานภายหลัง</p></div></div>
+<div id="profileGate"><div class="profile-card"><h2>ระบุผู้ใช้งานก่อนเข้าโปรแกรม</h2><p>แต่ละโปรไฟล์จะมีประวัติใบเสร็จและเลขที่ของตัวเอง แยกกันในเบราว์เซอร์นี้</p><label for="profileSelect">ชื่อผู้ใช้งานที่มีอยู่</label><select id="profileSelect"></select><div class="actions"><button type="button" class="primary" id="enterProfile">เข้าใช้งาน</button><button type="button" class="danger" id="deleteProfile">ลบชื่อผู้ใช้งาน</button></div><p class="tip" style="color:#a52236">การลบชื่อผู้ใช้งานจะลบประวัติใบเสร็จของโปรไฟล์นั้นในเครื่องนี้ด้วย กรุณาสำรองข้อมูล JSON ก่อนลบ</p><hr style="border:0;border-top:1px solid #e6e6e6;margin:18px 0"><label for="newProfileName">เพิ่มชื่อผู้ใช้งานใหม่</label><input id="newProfileName" maxlength="70" placeholder="เช่น ชื่อผู้ใช้งานหรือชื่อร้าน"><div class="actions"><button type="button" id="createProfile">สร้างและเข้าใช้งาน</button></div><hr style="border:0;border-top:1px solid #e6e6e6;margin:18px 0">
+<button type="button" id="toggleLocalAdmin">จัดการรายชื่อผู้ใช้งานในเครื่องนี้</button>
+<div id="localAdminPanel" hidden><strong>รายชื่อโปรไฟล์ในเบราว์เซอร์นี้</strong><p class="tip">ระงับ / เปิดใช้ / ลบ มีผลเฉพาะเครื่องและเบราว์เซอร์นี้เท่านั้น ไม่ใช่การจัดการบัญชีออนไลน์ และไม่มีระบบยืนยันตัวตนผู้ดูแล</p><div id="localAdminUsers"></div></div>
+<div class="usage-consent" role="note"><strong>แจ้งการบันทึกการเข้าใช้งานอัตโนมัติ:</strong> เมื่อเลือกชื่อแล้วเข้าโปรแกรม ระบบจะบันทึกชื่อโปรไฟล์ วันที่และเวลาเข้าใช้งาน และรหัสอุปกรณ์แบบสุ่ม เพื่อแสดงในรายงานส่วนตัวของผู้ดูแลระบบ หากไม่มีอินเทอร์เน็ตจะเก็บรายการรอส่งไว้ในเครื่องและพยายามส่งเมื่อกลับมาออนไลน์ โดยไม่ส่งชื่อผู้ชำระ ค่าเช่า หรือรายละเอียดใบเสร็จ</div><p style="font-size:12px">หมายเหตุ: เป็นการระบุชื่อผู้ใช้งาน ไม่ใช่บัญชีที่มีรหัสผ่าน ผู้ใช้เครื่องเดียวกันอาจเลือกชื่อของผู้อื่นได้ ข้อมูลไม่ซิงก์ข้ามเครื่อง ควรสำรอง JSON แยกแต่ละโปรไฟล์</p></div></div>
 <nav class="workspace-tabs" id="workspaceTabs" aria-label="หมวดการทำงาน" hidden>
  <button type="button" class="workspace-tab active" data-view="issue" aria-current="page">ออกใบเสร็จ</button>
  <button type="button" class="workspace-tab" data-view="history">ประวัติการออกใบเสร็จ</button>
@@ -471,9 +489,9 @@ $('rentYear').addEventListener('change',alignIssueDateToRentPeriod);
 
 function profiles(){try{const arr=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}}
 function storeProfiles(arr){localStorage.setItem(PROFILES_KEY,JSON.stringify(arr))}
-function refreshProfileList(){const arr=profiles();const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}
-function showGate(){refreshProfileList();$('profileGate').hidden=false;$('workspaceTabs').hidden=true;}
-function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);}
+function refreshProfileList(){const arr=profiles();const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}${x.suspended?" (ระงับในเครื่องนี้)":""}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}
+function showGate(){refreshProfileList();renderLocalAdminUsers();$('profileGate').hidden=false;$('workspaceTabs').hidden=true;}
+function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');if(pr.suspended)return alert('โปรไฟล์นี้ถูกระงับการใช้งานในเบราว์เซอร์นี้');activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);}
 if(localStorage.getItem(LEGACY_KEY)!==null&&!profiles().some(p=>p.id==='legacy')){const arr=profiles();arr.unshift({id:'legacy',name:'ข้อมูลเดิม'});storeProfiles(arr)}
 $('deleteProfile').onclick=()=>{
   const id=$('profileSelect').value;
@@ -497,14 +515,63 @@ $('deleteProfile').onclick=()=>{
     return;
   }
   if(activeProfile?.id===id){activeProfile=null;KEY=LEGACY_KEY;records=[];tenants=[];editingId=null;editMode=false;$('currentProfile').textContent='—'}
-  refreshProfileList();
+  refreshProfileList();renderLocalAdminUsers();
   alert('ลบชื่อผู้ใช้งานและข้อมูลใบเสร็จในเครื่องนี้เรียบร้อยแล้ว');
 };
 
+function renderLocalAdminUsers(){
+ const target=$('localAdminUsers');if(!target)return;
+ const arr=profiles();target.replaceChildren();
+ if(!arr.length){target.textContent='ยังไม่มีรายชื่อในเครื่องนี้';return}
+ arr.forEach(pr=>{
+   const row=document.createElement('div');row.className='admin-user';
+   const title=document.createElement('span');
+   const strong=document.createElement('strong');strong.textContent=pr.name;
+   title.append(strong,document.createTextNode(pr.suspended?' — ระงับในเครื่องนี้':' — ใช้งานได้'));
+   const actions=document.createElement('div');actions.className='actions';
+   const suspend=document.createElement('button');suspend.type='button';suspend.textContent=pr.suspended?'เปิดใช้งาน':'ระงับ';
+   suspend.onclick=()=>{
+     if(!confirm((pr.suspended?'เปิดใช้งาน':'ระงับการใช้งาน')+'โปรไฟล์ "'+pr.name+'" ในเบราว์เซอร์นี้?'))return;
+     const rows=profiles();const hit=rows.find(p=>p.id===pr.id);if(!hit)return;
+     hit.suspended=!Boolean(hit.suspended);storeProfiles(rows);
+     if(hit.suspended&&activeProfile?.id===hit.id){activeProfile=null;KEY=LEGACY_KEY;records=[];tenants=[];editingId=null;editMode=false;$('currentProfile').textContent='—';}
+     refreshProfileList();renderLocalAdminUsers();if(hit.suspended)showGate();
+   };
+   const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='ลบข้อมูลในเครื่อง';
+   del.onclick=()=>{$('profileSelect').value=pr.id;$('deleteProfile').click();renderLocalAdminUsers()};
+   actions.append(suspend,del);row.append(title,actions);target.appendChild(row);
+ });
+}
+$('toggleLocalAdmin').onclick=()=>{
+ const panel=$('localAdminPanel');panel.hidden=!panel.hidden;
+ if(!panel.hidden)renderLocalAdminUsers();
+};
+function applySystemStatus(){
+ const status=window.RENT_RECEIPT_SYSTEM_STATUS||{};
+ const isMaintenance=status.maintenance===true;
+ const screen=$('maintenanceScreen');
+ $('maintenanceMessage').textContent=String(status.message||'ขณะนี้ระบบอยู่ระหว่างการปรับปรุง กรุณากลับมาใช้งานภายหลัง');
+ screen.hidden=!isMaintenance;
+ if(isMaintenance&&document.body.classList.contains('batch-print-mode'))document.body.classList.remove('batch-print-mode');
+}
+// Refresh GitHub-hosted maintenance settings when the page regains focus or comes online.
+let statusLoading=false;
+function refreshSystemStatus(){
+ if(statusLoading||!navigator.onLine)return;
+ statusLoading=true;
+ const script=document.createElement('script');
+ script.src='./system-status.js?refresh='+Date.now();
+ script.onload=()=>{statusLoading=false;script.remove();applySystemStatus()};
+ script.onerror=()=>{statusLoading=false;script.remove()};
+ document.head.appendChild(script);
+}
+window.addEventListener('online',refreshSystemStatus);
+window.addEventListener('focus',refreshSystemStatus);
+applySystemStatus();
 $('enterProfile').onclick=()=>enterProfile($('profileSelect').value);
 $('createProfile').onclick=()=>{const name=$('newProfileName').value.trim();if(!name)return alert('กรุณาระบุชื่อผู้ใช้งาน');const arr=profiles();if(arr.some(p=>p.name===name))return alert('ชื่อโปรไฟล์นี้มีอยู่แล้ว');const id='u-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);arr.push({id,name});storeProfiles(arr);$('newProfileName').value='';enterProfile(id)};
 $('switchProfile').onclick=()=>{if(!confirm('เปลี่ยนผู้ใช้งาน? ข้อมูลใบเสร็จที่ยังไม่บันทึกจะไม่ถูกเก็บ'))return;showGate()};
-showGate();
+showGate();refreshSystemStatus();
 // The application shell is cached once opened online on GitHub Pages.
 function refreshOfflineStatus(){
   const status=$('offlineStatus');
