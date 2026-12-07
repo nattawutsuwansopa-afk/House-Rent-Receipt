@@ -1,6 +1,6 @@
 /* Offline shell: caches only this GitHub Pages app, never receipt/user data. */
-const CACHE = 'rent-receipt-local-v17-admin-dashboard';
-const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js', './admin-notice.js', './system-status.js'];
+const CACHE = 'rent-receipt-local-v18-online-admin';
+const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js', './admin-notice.js', './system-status.js', './cloud-control.js', './admin-online.html'];
 const SCOPE = new URL(self.registration.scope);
 
 self.addEventListener('install', event => {
@@ -32,6 +32,11 @@ self.addEventListener('fetch', event => {
       } catch (_) {}
       return (await cache.match(url.pathname.endsWith('system-status.js')?'./system-status.js':'./admin-notice.js')) || Response.error();
     }));
+    return;
+  }
+  // Never serve cached index.html for the separate online admin page.
+  if (url.pathname === new URL('./admin-online.html', SCOPE).pathname) {
+    event.respondWith(fetch(req));
     return;
   }
   const isAppPage = req.mode === 'navigate' || url.pathname === SCOPE.pathname || url.pathname === SCOPE.pathname + 'index.html';

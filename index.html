@@ -7,6 +7,7 @@
 <script src="./usage-config.js"></script>
 <script src="./admin-notice.js"></script>
 <script src="./system-status.js"></script>
+<script src="./cloud-control.js"></script>
 <style>
 :root{font-family:Tahoma,"Noto Sans Thai",sans-serif;color:#293446;background:#f4f5f8;font-size:14px}
 *{box-sizing:border-box}body{margin:0}header{padding:20px 25px;background:#7c2444;color:white}header h1{font-size:23px;margin:0 0 3px}header p{margin:0;opacity:.86}
@@ -299,6 +300,9 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 <div class="admin-dashboard-stats"><div><strong id="adminProfileCount">0</strong><span>โปรไฟล์ในเครื่อง</span></div><div><strong id="adminActiveCount">0</strong><span>ใช้งานได้ในเครื่อง</span></div><div><strong id="adminSuspendedCount">0</strong><span>ระงับในเครื่อง</span></div></div>
 <h3>รายชื่อโปรไฟล์</h3><div id="adminDashboardUsers" aria-live="polite"></div>
 <hr style="border:0;border-top:1px solid #eee0e7;margin:22px 0">
+<h3>ควบคุมระบบออนไลน์ผ่าน Supabase</h3>
+<p class="tip">เปิดหน้าแยกสำหรับผู้ดูแลที่เข้าสู่ระบบด้วยอีเมลและรหัสผ่าน เพื่อดูอุปกรณ์ที่เชื่อมต่อ ระงับอุปกรณ์ และตั้งสถานะปิดปรับปรุงจากส่วนกลาง</p>
+<p><a class="admin-dashboard-link" href="./admin-online.html" target="_blank" rel="noopener noreferrer">เปิดหน้าผู้ดูแลระบบออนไลน์ ↗</a></p>
 <h3>ดูประวัติการเข้าใช้งานทุกเครื่อง</h3>
 <p class="tip">โปรแกรมส่งชื่อโปรไฟล์และเวลาเข้าใช้งานไปยัง Google Sheets ตามการตั้งค่าเดิม เปิดลิงก์ด้วยบัญชี Google ที่มีสิทธิ์เข้าถึงเอกสาร ข้อมูลอาจส่งล่าช้าเมื่อออฟไลน์หรือการส่งรายการไม่สำเร็จ</p>
 <p><a class="admin-dashboard-link" href="https://docs.google.com/spreadsheets/d/1wIduYsFXz5h536Xy04ANTaPD-8XNqFjrTXUVjMkvmWg/edit" target="_blank" rel="noopener noreferrer">เปิดรายงานการเข้าใช้งานใน Google Sheets ↗</a></p>
@@ -518,7 +522,7 @@ function profiles(){try{const arr=JSON.parse(localStorage.getItem(PROFILES_KEY)|
 function storeProfiles(arr){localStorage.setItem(PROFILES_KEY,JSON.stringify(arr))}
 function refreshProfileList(){const arr=profiles();const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}${x.suspended?" (ระงับในเครื่องนี้)":""}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}
 function showGate(){refreshProfileList();renderLocalAdminUsers();$('profileGate').hidden=false;$('workspaceTabs').hidden=true;}
-function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');if(pr.suspended)return alert('โปรไฟล์นี้ถูกระงับการใช้งานในเบราว์เซอร์นี้');try{const list=profiles();const match=list.find(p=>p.id===id);if(match){match.lastOpenedAt=new Date().toISOString();storeProfiles(list);pr.lastOpenedAt=match.lastOpenedAt}}catch(e){console.warn('cannot store local last access',e)}activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);}
+function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');if(pr.suspended)return alert('โปรไฟล์นี้ถูกระงับการใช้งานในเบราว์เซอร์นี้');try{const list=profiles();const match=list.find(p=>p.id===id);if(match){match.lastOpenedAt=new Date().toISOString();storeProfiles(list);pr.lastOpenedAt=match.lastOpenedAt}}catch(e){console.warn('cannot store local last access',e)}activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);window.rentCloud?.openProfile?.(pr.name);}
 if(localStorage.getItem(LEGACY_KEY)!==null&&!profiles().some(p=>p.id==='legacy')){const arr=profiles();arr.unshift({id:'legacy',name:'ข้อมูลเดิม'});storeProfiles(arr)}
 $('deleteProfile').onclick=()=>{
   const id=$('profileSelect').value;
@@ -623,7 +627,7 @@ function refreshSystemStatus(){
  statusLoading=true;
  const script=document.createElement('script');
  script.src='./system-status.js?refresh='+Date.now();
- script.onload=()=>{statusLoading=false;script.remove();applySystemStatus()};
+ script.onload=()=>{statusLoading=false;script.remove();applySystemStatus();window.rentCloud?.refresh?.()};
  script.onerror=()=>{statusLoading=false;script.remove()};
  document.head.appendChild(script);
 }
