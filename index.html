@@ -220,6 +220,19 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 @media(max-width:700px){.workspace-tabs{gap:6px;padding:0 10px}.workspace-tab{flex:1 1 44%;padding:9px 7px;font-size:12px}#workspaceMain[data-active-view="history"]{padding:0 8px}#receiptHistorySection{padding:12px}#receiptHistorySection .tablewrap{max-height:calc(100vh - 330px)}}
 @media print{.workspace-tabs{display:none!important}}
 /* Local profile manager and public maintenance notice. Not a server-side access-control system. */
+#workspaceMain[data-active-view="admin"] [data-workspace-view="admin"]{display:block!important}
+#workspaceMain[data-active-view="admin"]{display:block;max-width:100%;width:100%;padding:0 20px}
+#adminDashboardSection{min-height:calc(100vh - 210px);max-width:100%;margin:0}
+.admin-dashboard-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 22px}
+.admin-dashboard-stats>div{display:flex;flex-direction:column;gap:5px;padding:18px;border:1px solid #e8d8e0;border-radius:12px;background:#fff8fb}
+.admin-dashboard-stats strong{font-size:26px;color:#792748}
+.admin-dashboard-stats span{font-size:12px;color:#586174}
+.admin-dashboard-user{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid #eee0e7;flex-wrap:wrap}
+.admin-dashboard-user .tip{margin:4px 0 0}
+.admin-dashboard-user .actions{margin:0}
+.admin-dashboard-link{display:inline-block;border-radius:8px;padding:11px 14px;background:#7c2444;color:white;text-decoration:none;font-weight:bold}
+@media(max-width:700px){.admin-dashboard-stats{gap:5px}.admin-dashboard-stats>div{padding:10px}.admin-dashboard-stats strong{font-size:22px}}
+@media print{#adminDashboardSection{display:none!important}}
 #maintenanceScreen{position:fixed;inset:0;z-index:3000;background:#eef0f4;display:flex;align-items:center;justify-content:center;padding:20px}
 #maintenanceScreen[hidden]{display:none!important}
 .maintenance-card{width:min(650px,100%);background:white;padding:30px;border:1px solid #ecd4de;border-radius:16px;box-shadow:0 15px 55px #0002;text-align:center}
@@ -259,6 +272,7 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
  <button type="button" class="workspace-tab" data-view="tenants">ทะเบียนผู้เช่า</button>
  <button type="button" class="workspace-tab" data-view="monthly">ตรวจสอบรายเดือน</button>
  <button type="button" class="workspace-tab" data-view="reports">รายงาน / ประวัติแก้ไข</button>
+ <button type="button" class="workspace-tab" data-view="admin">ผู้ดูแลระบบ (เครื่องนี้)</button>
 </nav>
 <main id="workspaceMain" data-active-view="issue">
 <section class="panel cloud-panel" data-workspace-view="issue"><h2>💾 บันทึกข้อมูลในเครื่องของแต่ละคน</h2><p class="cloud-note" id="usageDisclosure">ระบบส่งชื่อโปรไฟล์ เวลาเข้าใช้งาน และรหัสอุปกรณ์แบบสุ่มให้รายงาน Google Sheets ของเจ้าของระบบอัตโนมัติเมื่อออนไลน์ (แจ้งไว้ก่อนเข้าใช้) ส่วนข้อมูลในใบเสร็จยังเก็บอยู่ในเครื่อง ไม่ถูกส่งขึ้นออนไลน์</p><p class="cloud-note">เลือกชื่อผู้ใช้งานก่อนออกใบเสร็จ ข้อมูลของแต่ละโปรไฟล์จะถูกเก็บเฉพาะในเบราว์เซอร์และอุปกรณ์นี้เท่านั้น ไม่ต้องใช้ Supabase หรือบัญชีออนไลน์ และใช้งานได้เมื่อไม่มีอินเทอร์เน็ต</p><p class="cloud-note"><strong>โปรดสำรองข้อมูล JSON เป็นระยะ</strong> หากล้างข้อมูลเบราว์เซอร์ เปลี่ยนเครื่อง หรือใช้โหมดไม่ระบุตัวตน ประวัติอาจหายได้</p></section>
@@ -279,6 +293,18 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 <section class="panel print-panel" data-workspace-view="issue"><div class="preview-toolbar"><h2 style="margin:0">ตัวอย่างก่อนพิมพ์</h2><div class="actions" style="margin:0"><button class="primary" id="printBoth">พิมพ์ต้นฉบับ + คู่สำเนา</button><button id="printOriginal">พิมพ์เฉพาะต้นฉบับ</button><button id="savePdfCopy" type="button" title="เลือกบันทึกเป็น PDF ในหน้าต่างพิมพ์">บันทึกคู่สำเนา PDF</button></div></div>
 <div class="preview-area"><div class="print-stack" id="printStack"><div class="receipt print-selected" data-kind="original"></div><div class="receipt print-selected" data-kind="copy"></div></div></div><p class="tip">ปุ่ม PDF จะเปิดหน้าต่างพิมพ์เฉพาะสำเนา ให้เลือก “บันทึกเป็น PDF” เอง ไฟล์จะอยู่ในเครื่อง (ไม่อัปโหลดออนไลน์อัตโนมัติ) • ขนาดใบเสร็จ: 17.5 × 8.8 ซม. / ใบ พิมพ์ต้นฉบับและสำเนาบน A4 แนวตั้ง ที่สเกล 100%</p></section>
 
+<section class="panel management-panel" style="grid-column:1/-1" id="adminDashboardSection" data-workspace-view="admin" aria-labelledby="adminDashboardHeading">
+<h2 id="adminDashboardHeading">ผู้ดูแลระบบ — ข้อมูลในเครื่องนี้</h2>
+<p class="tip">หน้าแสดงข้อมูลโปรไฟล์ที่บันทึกในเบราว์เซอร์นี้เท่านั้น ไม่ใช่รายชื่อผู้ใช้จากทุกอุปกรณ์ และยังไม่มีระบบยืนยันตัวตนผู้ดูแล ห้ามใช้หน้าจอนี้เป็นระบบควบคุมสิทธิ์ออนไลน์</p>
+<div class="admin-dashboard-stats"><div><strong id="adminProfileCount">0</strong><span>โปรไฟล์ในเครื่อง</span></div><div><strong id="adminActiveCount">0</strong><span>ใช้งานได้ในเครื่อง</span></div><div><strong id="adminSuspendedCount">0</strong><span>ระงับในเครื่อง</span></div></div>
+<h3>รายชื่อโปรไฟล์</h3><div id="adminDashboardUsers" aria-live="polite"></div>
+<hr style="border:0;border-top:1px solid #eee0e7;margin:22px 0">
+<h3>ดูประวัติการเข้าใช้งานทุกเครื่อง</h3>
+<p class="tip">โปรแกรมส่งชื่อโปรไฟล์และเวลาเข้าใช้งานไปยัง Google Sheets ตามการตั้งค่าเดิม เปิดลิงก์ด้วยบัญชี Google ที่มีสิทธิ์เข้าถึงเอกสาร ข้อมูลอาจส่งล่าช้าเมื่อออฟไลน์หรือการส่งรายการไม่สำเร็จ</p>
+<p><a class="admin-dashboard-link" href="https://docs.google.com/spreadsheets/d/1wIduYsFXz5h536Xy04ANTaPD-8XNqFjrTXUVjMkvmWg/edit" target="_blank" rel="noopener noreferrer">เปิดรายงานการเข้าใช้งานใน Google Sheets ↗</a></p>
+<h3>โหมดปิดปรับปรุง</h3><p class="tip">สถานะของหน้าเว็บขึ้นกับไฟล์ <code>system-status.js</code> บน GitHub ปัจจุบัน: <strong id="adminMaintenanceStatus">กำลังตรวจสอบ</strong> การปิดปรับปรุงเป็นประกาศฝั่งเบราว์เซอร์ ไม่ใช่การตัดสิทธิ์ผู้ใช้แบบเซิร์ฟเวอร์</p>
+<p><a class="admin-dashboard-link" href="https://github.com/nattawutsuwansopa-afk/House-Rent-Receipt/blob/main/system-status.js" target="_blank" rel="noopener noreferrer">เปิดไฟล์ตั้งค่าการปรับปรุงบน GitHub ↗</a></p>
+</section>
 <section class="panel management-panel" style="grid-column:1/-1" id="tenantSection" data-workspace-view="tenants">
  <div class="preview-toolbar"><h2 style="margin:0">ทะเบียนผู้เช่า</h2><small>บันทึกเฉพาะในโปรไฟล์และเครื่องนี้</small></div>
  <div class="tenant-form-grid">
@@ -337,7 +363,7 @@ window.addEventListener('online',flushUsage);
 const LEGACY_KEY='rent-receipts-v1';const PROFILES_KEY='rent-receipt-profiles-v1';let KEY=LEGACY_KEY;let activeProfile=null;const months=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const $=id=>document.getElementById(id);let records=[],editingId=null,editMode=false;const batchSelection=new Set();
 function showWorkspaceView(view){
-  if(!['issue','history','tenants','monthly','reports'].includes(view))view='issue';
+  if(!['issue','history','tenants','monthly','reports','admin'].includes(view))view='issue';
   $('workspaceMain').dataset.activeView=view;
   document.querySelectorAll('.workspace-tab').forEach(btn=>{
     const active=btn.dataset.view===view;
@@ -347,6 +373,7 @@ function showWorkspaceView(view){
   if(view==='history')renderTable();
   if(view==='tenants')renderTenants();
   if(view==='monthly'||view==='reports')renderManagement();
+  if(view==='admin')renderAdminDashboard();
   window.scrollTo({top:0,behavior:'instant'});
 }
 $('workspaceTabs').addEventListener('click',e=>{
@@ -491,7 +518,7 @@ function profiles(){try{const arr=JSON.parse(localStorage.getItem(PROFILES_KEY)|
 function storeProfiles(arr){localStorage.setItem(PROFILES_KEY,JSON.stringify(arr))}
 function refreshProfileList(){const arr=profiles();const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}${x.suspended?" (ระงับในเครื่องนี้)":""}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}
 function showGate(){refreshProfileList();renderLocalAdminUsers();$('profileGate').hidden=false;$('workspaceTabs').hidden=true;}
-function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');if(pr.suspended)return alert('โปรไฟล์นี้ถูกระงับการใช้งานในเบราว์เซอร์นี้');activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);}
+function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');if(pr.suspended)return alert('โปรไฟล์นี้ถูกระงับการใช้งานในเบราว์เซอร์นี้');try{const list=profiles();const match=list.find(p=>p.id===id);if(match){match.lastOpenedAt=new Date().toISOString();storeProfiles(list);pr.lastOpenedAt=match.lastOpenedAt}}catch(e){console.warn('cannot store local last access',e)}activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);}
 if(localStorage.getItem(LEGACY_KEY)!==null&&!profiles().some(p=>p.id==='legacy')){const arr=profiles();arr.unshift({id:'legacy',name:'ข้อมูลเดิม'});storeProfiles(arr)}
 $('deleteProfile').onclick=()=>{
   const id=$('profileSelect').value;
@@ -519,6 +546,41 @@ $('deleteProfile').onclick=()=>{
   alert('ลบชื่อผู้ใช้งานและข้อมูลใบเสร็จในเครื่องนี้เรียบร้อยแล้ว');
 };
 
+function profileReceiptCount(pr){
+ const key=pr.id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+pr.id;
+ try{const rows=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(rows)?rows.length:0}catch{return 0}
+}
+function renderAdminDashboard(){
+ const arr=profiles();
+ $('adminProfileCount').textContent=String(arr.length);
+ $('adminActiveCount').textContent=String(arr.filter(p=>!p.suspended).length);
+ $('adminSuspendedCount').textContent=String(arr.filter(p=>p.suspended).length);
+ $('adminMaintenanceStatus').textContent=window.RENT_RECEIPT_SYSTEM_STATUS?.maintenance===true?'ปิดปรับปรุง (ตามไฟล์ที่โหลดล่าสุด)':'เปิดใช้งาน (ตามไฟล์ที่โหลดล่าสุด)';
+ const target=$('adminDashboardUsers');target.replaceChildren();
+ if(!arr.length){target.textContent='ยังไม่มีโปรไฟล์ในเบราว์เซอร์นี้';return}
+ arr.forEach(pr=>{
+   const row=document.createElement('div');row.className='admin-dashboard-user';
+   const detail=document.createElement('div');
+   const name=document.createElement('strong');name.textContent=pr.name;
+   const meta=document.createElement('p');meta.className='tip';
+   const last=pr.lastOpenedAt?new Date(pr.lastOpenedAt):null;
+   const lastText=last&&!Number.isNaN(last.valueOf())?last.toLocaleString('th-TH'):'ยังไม่มีข้อมูลในเครื่องนี้';
+   meta.textContent=`${pr.suspended?'ระงับในเครื่อง':'ใช้งานได้'} • ใบเสร็จ ${profileReceiptCount(pr)} ใบ • เข้าใช้ล่าสุดในเครื่อง: ${lastText}`;
+   detail.append(name,meta);
+   const actions=document.createElement('div');actions.className='actions';
+   const toggle=document.createElement('button');toggle.type='button';toggle.textContent=pr.suspended?'เปิดใช้งานในเครื่อง':'ระงับในเครื่อง';
+   toggle.onclick=()=>{
+     if(!confirm((pr.suspended?'เปิดใช้งาน':'ระงับการใช้งาน')+'โปรไฟล์ "'+pr.name+'" เฉพาะเบราว์เซอร์นี้?'))return;
+     const rows=profiles(),found=rows.find(p=>p.id===pr.id);if(!found)return;
+     found.suspended=!Boolean(found.suspended);storeProfiles(rows);
+     if(found.suspended&&activeProfile?.id===found.id){activeProfile=null;KEY=LEGACY_KEY;records=[];tenants=[];editingId=null;editMode=false;$('currentProfile').textContent='—';refreshProfileList();showGate();return}
+     refreshProfileList();renderLocalAdminUsers();renderAdminDashboard();
+   };
+   const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='ลบจากเครื่องนี้';
+   del.onclick=()=>{$('profileSelect').value=pr.id;$('deleteProfile').click();renderAdminDashboard()};
+   actions.append(toggle,del);row.append(detail,actions);target.appendChild(row);
+ });
+}
 function renderLocalAdminUsers(){
  const target=$('localAdminUsers');if(!target)return;
  const arr=profiles();target.replaceChildren();
