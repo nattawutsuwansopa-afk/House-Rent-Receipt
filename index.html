@@ -8,6 +8,7 @@
 <script src="./admin-notice.js"></script>
 <script src="./system-status.js"></script>
 <script src="./cloud-control.js"></script>
+<script src="./account-auth.js" defer></script>
 <style>
 :root{font-family:Tahoma,"Noto Sans Thai",sans-serif;color:#293446;background:#f4f5f8;font-size:14px}
 *{box-sizing:border-box}body{margin:0}header{padding:20px 25px;background:#7c2444;color:white}header h1{font-size:23px;margin:0 0 3px}header p{margin:0;opacity:.86}
@@ -246,6 +247,17 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 #localAdminPanel .admin-user .actions{margin:0}
 #localAdminPanel .admin-user strong{overflow-wrap:anywhere}
 @media print{#maintenanceScreen,#localAdminPanel{display:none!important}}
+
+/* User registration must precede selection of locally stored profiles. */
+#accountAuthGate{position:fixed;inset:0;z-index:2100;background:#eef0f4;display:flex;align-items:center;justify-content:center;padding:16px;overflow:auto}
+#accountAuthGate[hidden]{display:none!important}
+.account-auth-card{background:#fff;border-radius:14px;padding:24px;width:min(480px,100%);box-shadow:0 8px 32px #0002}
+.account-auth-card h2{margin:0 0 12px;color:#72213b}
+.account-auth-card label{display:block;margin:10px 0 4px;font-weight:bold}
+.account-auth-card input{width:100%}
+.account-auth-card button{margin-top:12px}
+#accountAuthMessage{font-size:13px;line-height:1.7;color:#475569;white-space:pre-wrap}
+@media print{#accountAuthGate{display:none!important}}
 </style>
 </head>
 <body>
@@ -261,8 +273,22 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
   box.hidden=false;
 })();
 </script>
-<div class="account-strip"><span>ผู้ใช้งานปัจจุบัน: <span id="currentProfile">—</span> <span id="offlineStatus" role="status" aria-live="polite" style="margin-left:10px;font-size:12px;color:#475569">กำลังตรวจสอบสถานะออฟไลน์…</span></span><button type="button" id="switchProfile">เปลี่ยนผู้ใช้งาน</button></div>
+<div class="account-strip"><span>บัญชี: <strong id="accountEmailLabel">—</strong> · ผู้ใช้งานปัจจุบัน: <span id="currentProfile">—</span> <span id="offlineStatus" role="status" aria-live="polite" style="margin-left:10px;font-size:12px;color:#475569">กำลังตรวจสอบสถานะออฟไลน์…</span></span><div class="actions" style="margin:0"><button type="button" id="switchProfile">เปลี่ยนผู้ใช้งาน</button><button type="button" id="accountLogoutButton">ออกจากระบบบัญชี</button></div></div>
 <div id="maintenanceScreen" role="alert" aria-live="assertive" hidden><div class="maintenance-card"><h2>ระบบปิดปรับปรุงชั่วคราว</h2><p id="maintenanceMessage">ขณะนี้ระบบอยู่ระหว่างการปรับปรุง กรุณากลับมาใช้งานภายหลัง</p></div></div>
+<div id="accountAuthGate" role="dialog" aria-modal="true" aria-label="บัญชีผู้ใช้งาน" hidden>
+ <section class="account-auth-card">
+  <h2>ลงทะเบียน / เข้าสู่ระบบ</h2>
+  <p class="tip">ใช้บัญชีอีเมลเพื่อให้ผู้ดูแลทราบว่าใครใช้งาน โปรไฟล์และประวัติใบเสร็จเดิมยังอยู่ในเบราว์เซอร์นี้ ไม่ถูกลบหรือย้ายอัตโนมัติ</p>
+  <form id="accountAuthForm">
+   <label for="accountAuthName">ชื่อ–นามสกุล (กรอกเมื่อลงทะเบียน)</label><input id="accountAuthName" maxlength="70" autocomplete="name" placeholder="ชื่อผู้ใช้งาน">
+   <label for="accountAuthEmail">อีเมล</label><input id="accountAuthEmail" type="email" autocomplete="username" required>
+   <label for="accountAuthPassword">รหัสผ่าน</label><input id="accountAuthPassword" type="password" autocomplete="current-password" minlength="6" required>
+   <div class="actions"><button type="submit" class="primary" id="accountLoginButton">เข้าสู่ระบบ</button><button type="button" id="accountSignupButton">สมัครสมาชิกใหม่</button></div>
+  </form>
+  <p id="accountAuthMessage" role="status">กำลังตรวจสอบบัญชี…</p>
+  <p class="tip">บัญชีเดิม: เข้าสู่ระบบแล้วเลือกโปรไฟล์เก่าบนเครื่องเดิมเพื่อผูกบัญชีครั้งแรก โปรดสำรองข้อมูล JSON ก่อนผูกบัญชี ข้อมูลเก่าไม่ได้ถูกตรวจสอบเจ้าของด้วยอีเมล จึงควรใช้เฉพาะเครื่องที่คุณเป็นเจ้าของโปรไฟล์</p>
+ </section>
+</div>
 <div id="profileGate"><div class="profile-card"><h2>ระบุผู้ใช้งานก่อนเข้าโปรแกรม</h2><p>แต่ละโปรไฟล์จะมีประวัติใบเสร็จและเลขที่ของตัวเอง แยกกันในเบราว์เซอร์นี้</p><label for="profileSelect">ชื่อผู้ใช้งานที่มีอยู่</label><select id="profileSelect"></select><div class="actions"><button type="button" class="primary" id="enterProfile">เข้าใช้งาน</button><button type="button" class="danger" id="deleteProfile">ลบชื่อผู้ใช้งาน</button></div><p class="tip" style="color:#a52236">การลบชื่อผู้ใช้งานจะลบประวัติใบเสร็จของโปรไฟล์นั้นในเครื่องนี้ด้วย กรุณาสำรองข้อมูล JSON ก่อนลบ</p><hr style="border:0;border-top:1px solid #e6e6e6;margin:18px 0"><label for="newProfileName">เพิ่มชื่อผู้ใช้งานใหม่</label><input id="newProfileName" maxlength="70" placeholder="เช่น ชื่อผู้ใช้งานหรือชื่อร้าน"><div class="actions"><button type="button" id="createProfile">สร้างและเข้าใช้งาน</button></div><hr style="border:0;border-top:1px solid #e6e6e6;margin:18px 0">
 <button type="button" id="toggleLocalAdmin">จัดการรายชื่อผู้ใช้งานในเครื่องนี้</button>
 <div id="localAdminPanel" hidden><strong>รายชื่อโปรไฟล์ในเบราว์เซอร์นี้</strong><p class="tip">ระงับ / เปิดใช้ / ลบ มีผลเฉพาะเครื่องและเบราว์เซอร์นี้เท่านั้น ไม่ใช่การจัดการบัญชีออนไลน์ และไม่มีระบบยืนยันตัวตนผู้ดูแล</p><div id="localAdminUsers"></div></div>
@@ -273,7 +299,7 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
  <button type="button" class="workspace-tab" data-view="tenants">ทะเบียนผู้เช่า</button>
  <button type="button" class="workspace-tab" data-view="monthly">ตรวจสอบรายเดือน</button>
  <button type="button" class="workspace-tab" data-view="reports">รายงาน / ประวัติแก้ไข</button>
- <button type="button" class="workspace-tab" data-view="admin">ผู้ดูแลระบบ (เครื่องนี้)</button>
+ <button type="button" class="workspace-tab" data-view="admin">โปรไฟล์ในเครื่อง</button>
 </nav>
 <main id="workspaceMain" data-active-view="issue">
 <section class="panel cloud-panel" data-workspace-view="issue"><h2>💾 บันทึกข้อมูลในเครื่องของแต่ละคน</h2><p class="cloud-note" id="usageDisclosure">ระบบส่งชื่อโปรไฟล์ เวลาเข้าใช้งาน และรหัสอุปกรณ์แบบสุ่มให้รายงาน Google Sheets ของเจ้าของระบบอัตโนมัติเมื่อออนไลน์ (แจ้งไว้ก่อนเข้าใช้) ส่วนข้อมูลในใบเสร็จยังเก็บอยู่ในเครื่อง ไม่ถูกส่งขึ้นออนไลน์</p><p class="cloud-note">เลือกชื่อผู้ใช้งานก่อนออกใบเสร็จ ข้อมูลของแต่ละโปรไฟล์จะถูกเก็บเฉพาะในเบราว์เซอร์และอุปกรณ์นี้เท่านั้น ไม่ต้องใช้ Supabase หรือบัญชีออนไลน์ และใช้งานได้เมื่อไม่มีอินเทอร์เน็ต</p><p class="cloud-note"><strong>โปรดสำรองข้อมูล JSON เป็นระยะ</strong> หากล้างข้อมูลเบราว์เซอร์ เปลี่ยนเครื่อง หรือใช้โหมดไม่ระบุตัวตน ประวัติอาจหายได้</p></section>
@@ -295,7 +321,7 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
 <div class="preview-area"><div class="print-stack" id="printStack"><div class="receipt print-selected" data-kind="original"></div><div class="receipt print-selected" data-kind="copy"></div></div></div><p class="tip">ปุ่ม PDF จะเปิดหน้าต่างพิมพ์เฉพาะสำเนา ให้เลือก “บันทึกเป็น PDF” เอง ไฟล์จะอยู่ในเครื่อง (ไม่อัปโหลดออนไลน์อัตโนมัติ) • ขนาดใบเสร็จ: 17.5 × 8.8 ซม. / ใบ พิมพ์ต้นฉบับและสำเนาบน A4 แนวตั้ง ที่สเกล 100%</p></section>
 
 <section class="panel management-panel" style="grid-column:1/-1" id="adminDashboardSection" data-workspace-view="admin" aria-labelledby="adminDashboardHeading">
-<h2 id="adminDashboardHeading">ผู้ดูแลระบบ — ข้อมูลในเครื่องนี้</h2>
+<h2 id="adminDashboardHeading">โปรไฟล์ของบัญชีนี้ — ข้อมูลในเครื่อง</h2>
 <p class="tip">หน้าแสดงข้อมูลโปรไฟล์ที่บันทึกในเบราว์เซอร์นี้เท่านั้น ไม่ใช่รายชื่อผู้ใช้จากทุกอุปกรณ์ และยังไม่มีระบบยืนยันตัวตนผู้ดูแล ห้ามใช้หน้าจอนี้เป็นระบบควบคุมสิทธิ์ออนไลน์</p>
 <div class="admin-dashboard-stats"><div><strong id="adminProfileCount">0</strong><span>โปรไฟล์ในเครื่อง</span></div><div><strong id="adminActiveCount">0</strong><span>ใช้งานได้ในเครื่อง</span></div><div><strong id="adminSuspendedCount">0</strong><span>ระงับในเครื่อง</span></div></div>
 <h3>รายชื่อโปรไฟล์</h3><div id="adminDashboardUsers" aria-live="polite"></div>
@@ -520,14 +546,14 @@ $('rentYear').addEventListener('change',alignIssueDateToRentPeriod);
 
 function profiles(){try{const arr=JSON.parse(localStorage.getItem(PROFILES_KEY)||'[]');return Array.isArray(arr)?arr:[]}catch{return []}}
 function storeProfiles(arr){localStorage.setItem(PROFILES_KEY,JSON.stringify(arr))}
-function refreshProfileList(){const arr=profiles();const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}${x.suspended?" (ระงับในเครื่องนี้)":""}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}
-function showGate(){refreshProfileList();renderLocalAdminUsers();$('profileGate').hidden=false;$('workspaceTabs').hidden=true;}
-function enterProfile(id){const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');if(pr.suspended)return alert('โปรไฟล์นี้ถูกระงับการใช้งานในเบราว์เซอร์นี้');try{const list=profiles();const match=list.find(p=>p.id===id);if(match){match.lastOpenedAt=new Date().toISOString();storeProfiles(list);pr.lastOpenedAt=match.lastOpenedAt}}catch(e){console.warn('cannot store local last access',e)}activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);window.rentCloud?.openProfile?.(pr.name);}
+function refreshProfileList(){const uid=window.receiptAccount?.uid;const arr=profiles().filter(p=>uid&&(!p.ownerUid||p.ownerUid===uid));const selected=$('profileSelect').value;$('profileSelect').innerHTML=arr.length?arr.map(x=>`<option value="${safe(x.id)}">${safe(x.name)}${x.suspended?" (ระงับในเครื่องนี้)":""}</option>`).join(''):'<option value="">ยังไม่มีโปรไฟล์</option>';$('profileSelect').value=arr.some(x=>x.id===selected)?selected:(arr[0]?.id||'');$('deleteProfile').disabled=!arr.length;}
+function showGate(){if(!window.receiptAccount?.uid)return;refreshProfileList();renderLocalAdminUsers();$('profileGate').hidden=false;$('workspaceTabs').hidden=true;}
+function enterProfile(id){const uid=window.receiptAccount?.uid;if(!uid)return alert('โปรดเข้าสู่ระบบบัญชีก่อน');const pr=profiles().find(p=>p.id===id);if(!pr)return alert('โปรดเลือกโปรไฟล์');if(pr.ownerUid&&pr.ownerUid!==uid)return alert('โปรไฟล์นี้ผูกกับบัญชีอื่นแล้ว');if(!pr.ownerUid){if(!confirm('ผูกโปรไฟล์เดิม “'+pr.name+'” เข้ากับบัญชีที่เข้าสู่ระบบอยู่หรือไม่?\n\nโปรดตรวจสอบว่าเป็นข้อมูลของคุณและสำรอง JSON ก่อนดำเนินการ'))return;const all=profiles();const item=all.find(p=>p.id===id);if(item){item.ownerUid=uid;storeProfiles(all);pr.ownerUid=uid;}}if(pr.suspended)return alert('โปรไฟล์นี้ถูกระงับการใช้งานในเบราว์เซอร์นี้');try{const list=profiles();const match=list.find(p=>p.id===id);if(match){match.lastOpenedAt=new Date().toISOString();storeProfiles(list);pr.lastOpenedAt=match.lastOpenedAt}}catch(e){console.warn('cannot store local last access',e)}activeProfile=pr;KEY=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;$('currentProfile').textContent=pr.name;records=[];batchSelection.clear();editingId=null;editMode=false;readRecords();loadTenants();try{for(const r of records)rememberSerial(r)}catch{}$('personFilter').value='';$('search').value='';fresh();renderTable();$('profileGate').hidden=true;$('workspaceTabs').hidden=false;showWorkspaceView('issue');recordUsage(pr);window.rentCloud?.openProfile?.(pr.name);}
 if(localStorage.getItem(LEGACY_KEY)!==null&&!profiles().some(p=>p.id==='legacy')){const arr=profiles();arr.unshift({id:'legacy',name:'ข้อมูลเดิม'});storeProfiles(arr)}
 $('deleteProfile').onclick=()=>{
   const id=$('profileSelect').value;
   const pr=profiles().find(p=>p.id===id);
-  if(!pr)return alert('กรุณาเลือกชื่อผู้ใช้งานที่จะลบ');
+  if(!pr)return alert('กรุณาเลือกชื่อผู้ใช้งานที่จะลบ');if(pr.ownerUid&&pr.ownerUid!==window.receiptAccount?.uid)return alert('ไม่มีสิทธิ์ลบข้อมูลของบัญชีอื่น');
   const dataKey=id==='legacy'?LEGACY_KEY:'rent-receipts-user-'+id;
   let count=0;
   try{const rows=JSON.parse(localStorage.getItem(dataKey)||'[]');count=Array.isArray(rows)?rows.length:0}catch{count=0}
@@ -555,7 +581,8 @@ function profileReceiptCount(pr){
  try{const rows=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(rows)?rows.length:0}catch{return 0}
 }
 function renderAdminDashboard(){
- const arr=profiles();
+ const uid=window.receiptAccount?.uid;
+ const arr=profiles().filter(p=>uid&&p.ownerUid===uid);
  $('adminProfileCount').textContent=String(arr.length);
  $('adminActiveCount').textContent=String(arr.filter(p=>!p.suspended).length);
  $('adminSuspendedCount').textContent=String(arr.filter(p=>p.suspended).length);
@@ -587,8 +614,8 @@ function renderAdminDashboard(){
 }
 function renderLocalAdminUsers(){
  const target=$('localAdminUsers');if(!target)return;
- const arr=profiles();target.replaceChildren();
- if(!arr.length){target.textContent='ยังไม่มีรายชื่อในเครื่องนี้';return}
+ const uid=window.receiptAccount?.uid;const arr=profiles().filter(p=>uid&&p.ownerUid===uid);target.replaceChildren();
+ if(!arr.length){target.textContent='ยังไม่มีรายชื่อที่ผูกกับบัญชีนี้';return}
  arr.forEach(pr=>{
    const row=document.createElement('div');row.className='admin-user';
    const title=document.createElement('span');
@@ -634,8 +661,9 @@ function refreshSystemStatus(){
 window.addEventListener('online',refreshSystemStatus);
 window.addEventListener('focus',refreshSystemStatus);
 applySystemStatus();
+window.receiptRefreshProfiles=showGate;
 $('enterProfile').onclick=()=>enterProfile($('profileSelect').value);
-$('createProfile').onclick=()=>{const name=$('newProfileName').value.trim();if(!name)return alert('กรุณาระบุชื่อผู้ใช้งาน');const arr=profiles();if(arr.some(p=>p.name===name))return alert('ชื่อโปรไฟล์นี้มีอยู่แล้ว');const id='u-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);arr.push({id,name});storeProfiles(arr);$('newProfileName').value='';enterProfile(id)};
+$('createProfile').onclick=()=>{const name=$('newProfileName').value.trim();if(!name)return alert('กรุณาระบุชื่อผู้ใช้งาน');const arr=profiles();if(arr.some(p=>p.name===name))return alert('ชื่อโปรไฟล์นี้มีอยู่แล้ว');const id='u-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);arr.push({id,name,ownerUid:window.receiptAccount?.uid});storeProfiles(arr);$('newProfileName').value='';enterProfile(id)};
 $('switchProfile').onclick=()=>{if(!confirm('เปลี่ยนผู้ใช้งาน? ข้อมูลใบเสร็จที่ยังไม่บันทึกจะไม่ถูกเก็บ'))return;showGate()};
 showGate();refreshSystemStatus();
 // The application shell is cached once opened online on GitHub Pages.

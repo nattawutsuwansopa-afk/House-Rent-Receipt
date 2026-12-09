@@ -1,5 +1,5 @@
-/* Online administrative controls. Ordinary users do NOT need to register manually.
-   Controls require the accompanying Supabase SQL migration and enabled Anonymous sign-ins.
+/* Online administrative controls. Ordinary users now use registered email accounts.
+   Controls require the accompanying Supabase SQL migration and email/password authentication.
    Local receipts remain local; the remote user record is an anonymous browser identity. */
 (function(){
  'use strict';
@@ -10,7 +10,7 @@
  async function loadClient(){
    if(db)return db;
    const m=await import('https://esm.sh/@supabase/supabase-js@2');
-   db=m.createClient(URL,KEY,{auth:{storageKey:'rent-receipt-anonymous-auth-v1',persistSession:true,autoRefreshToken:true}});
+   db=m.createClient(URL,KEY,{auth:{storageKey:'rent-receipt-user-account-v1',persistSession:true,autoRefreshToken:true}});
    return db;
  }
  function overlay(){
@@ -28,7 +28,7 @@
      const r=await fetch(URL+'/rest/v1/app_settings?id=eq.1&select=maintenance,message',{headers:{apikey:KEY},cache:'no-store'});
      if(!r.ok)throw Error('app_settings ไม่พร้อม: HTTP '+r.status);
      const rows=await r.json();remoteMaintenance=rows[0]||null;
-     if(currentName){
+     if(currentName&&window.receiptAccount?.uid){
        const c=await loadClient();const {data:{session}}=await c.auth.getSession();
        if(session){const {data,error}=await c.rpc('report_device',{p_name:currentName});if(error)throw error;blocked=data===true;}
      }
@@ -42,7 +42,7 @@
    try{
      const c=await loadClient();
      let {data:{session}}=await c.auth.getSession();
-     if(!session){const {data,error}=await c.auth.signInAnonymously();if(error)throw error;session=data.session;}
+     if(!session||session.user?.is_anonymous)return;
      const {data,error}=await c.rpc('report_device',{p_name:currentName});if(error)throw error;
      blocked=data===true;overlay();
    }catch(e){console.warn('ลงทะเบียนอุปกรณ์ออนไลน์ไม่สำเร็จ:',e.message)}
