@@ -3,7 +3,7 @@
 <header><h1>ผู้ดูแลระบบออนไลน์</h1><small style="color:white">โปรแกรมใบเสร็จรับเงินค่าเช่า</small></header><main>
 <section id="login"><h2>เข้าสู่ระบบผู้ดูแล</h2><p class="tip">ใช้บัญชีผู้ดูแลที่สร้างใน Supabase Auth และได้รับสิทธิ์ในตาราง app_admins เท่านั้น ผู้ใช้ใบเสร็จทั่วไปลงทะเบียนอีเมลและรหัสผ่านเพื่อยืนยันตัวตน</p><form id="loginForm"><label for="email">อีเมลผู้ดูแล</label><input id="email" type="email" autocomplete="username" required><label for="password">รหัสผ่าน</label><div class="row"><input id="password" type="password" autocomplete="current-password" required style="flex:1;min-width:180px"><button type="button" id="adminShowPassword">แสดงรหัสผ่าน</button></div><button type="submit">เข้าสู่ระบบ</button><button type="button" id="adminForgotPassword" class="gray">ลืมรหัสผ่าน?</button><div id="adminResetPanel" hidden><label for="adminNewPassword">ตั้งรหัสผ่านใหม่</label><div class="row"><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="6" style="flex:1"><button type="button" id="adminShowNewPassword">แสดงรหัสผ่าน</button></div><button type="button" id="adminSaveNewPassword">บันทึกรหัสผ่านใหม่</button></div></form></section>
 <section id="dashboard" hidden><div class="row"><h2 style="flex:1">แผงควบคุม</h2><button class="gray" id="reload">โหลดข้อมูลใหม่</button><button class="gray" id="logout">ออกจากระบบ</button></div><h3>ปิดปรับปรุงโปรแกรม</h3><label><input id="maintenance" type="checkbox"> ปิดปรับปรุงระบบ (เมื่อเครื่องผู้ใช้เชื่อมต่อออนไลน์)</label><label for="message">ข้อความประกาศ</label><textarea id="message" rows="3"></textarea><button id="saveSettings">บันทึกสถานะออนไลน์</button><p class="tip">เครื่องที่ออฟไลน์ หรือใช้หน้าเว็บที่ยังไม่อัปเดตอาจไม่เห็นคำสั่งทันที การแสดงหน้าปิดปรับปรุงไม่ใช่การตัดการเข้าถึงข้อมูลที่เก็บไว้ในเครื่อง</p>
-<h3>รายชื่อผู้ลงทะเบียนและเข้าใช้งานออนไลน์</h3><p class="tip">บัญชีแสดงอีเมลที่ลงทะเบียน ชื่อที่ผู้ใช้ระบุ และเวลาเข้าใช้ล่าสุด (หากมีการเปิดโปรไฟล์ในโปรแกรม)</p><div class="tablewrap"><table><thead><tr><th>ชื่อผู้ลงทะเบียน / โปรไฟล์ล่าสุด</th><th>อีเมล</th><th>เข้าใช้ล่าสุด</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="devices"></tbody></table></div></section>
+<h3>รายชื่อผู้ลงทะเบียนและเข้าใช้งานออนไลน์</h3><p class="tip">บัญชีแสดงทุกผู้ลงทะเบียน พร้อมเวลาล็อกอินจาก Supabase และกิจกรรมล่าสุดในโปรแกรม สถานะ “ใช้งานล่าสุด” เป็นการประมาณจากสัญญาณที่ได้รับภายใน 3 นาที ไม่ใช่การยืนยันว่าออนไลน์ตลอดเวลา</p><div class="tablewrap"><table><thead><tr><th>ชื่อผู้ลงทะเบียน / โปรไฟล์ล่าสุด</th><th>อีเมล</th><th>ล็อกอินล่าสุด</th><th>กิจกรรมล่าสุด</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="devices"></tbody></table></div></section>
 <p id="status" role="status">ตรวจสอบการเชื่อมต่อ…</p><p><a href="./">กลับหน้าโปรแกรมใบเสร็จ</a></p>
 </main><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
@@ -24,7 +24,10 @@ async function reload(){if(!authenticated)return;try{
  const tbody=$('devices');tbody.replaceChildren();
  for(const d of b.data){const tr=document.createElement('tr');
  const td=v=>{const el=document.createElement('td');el.textContent=String(v);tr.appendChild(el);return el};
- td((d.display_name||'—')+(d.profile_name?' / '+d.profile_name:''));td(d.email||'—');td(d.last_seen_at?new Date(d.last_seen_at).toLocaleString('th-TH'):'ยังไม่เปิดโปรไฟล์');td(d.suspended?'ระงับ':'ปกติ');
+ td((d.display_name||'—')+(d.profile_name?' / '+d.profile_name:''));td(d.email||'—');td(d.last_login_at?new Date(d.last_login_at).toLocaleString('th-TH'):'ยังไม่เคยล็อกอิน');
+ td(d.last_seen_at?new Date(d.last_seen_at).toLocaleString('th-TH'):'ยังไม่มีกิจกรรม');
+ const active=d.last_seen_at&&Date.now()-new Date(d.last_seen_at).getTime()<180000;
+ td(d.suspended?'ระงับ':active?'ใช้งานภายใน 3 นาที':'ไม่มีกิจกรรมล่าสุด');
  const cell=document.createElement('td'),btn=document.createElement('button');btn.textContent=d.suspended?'เปิดใช้งาน':'ระงับบัญชี';btn.disabled=!d.last_seen_at;btn.className=d.suspended?'gray':'warn';
  btn.onclick=async()=>{if(!confirm((d.suspended?'เปิดใช้งาน':'ระงับ')+'บัญชีของ '+(d.email||'ผู้ใช้')+'?'))return;btn.disabled=true;const r=await sb.from('app_devices').update({suspended:!d.suspended}).eq('user_id',d.user_id);if(r.error){say(r.error.message);btn.disabled=false}else{say('บันทึกสถานะแล้ว');await reload()}};
  cell.appendChild(btn);
@@ -42,7 +45,7 @@ async function reload(){if(!authenticated)return;try{
  };
  cell.appendChild(del);tr.appendChild(cell);tbody.appendChild(tr);
  }
- say('อัปเดตข้อมูลล่าสุดแล้ว ('+b.data.length+' รายการที่แสดง)');
+ say('ผู้ลงทะเบียนทั้งหมด '+b.data.length+' บัญชี | มีกิจกรรมใน 3 นาทีล่าสุด '+b.data.filter(d=>!d.suspended&&d.last_seen_at&&Date.now()-new Date(d.last_seen_at).getTime()<180000).length+' บัญชี');
  }catch(e){say('โหลดข้อมูลไม่ได้: '+e.message)}}
 function togglePassword(buttonId,inputId){const b=$(buttonId),field=$(inputId);b.onclick=()=>{const showing=field.type==='text';field.type=showing?'password':'text';b.textContent=showing?'แสดงรหัสผ่าน':'ซ่อนรหัสผ่าน';}};
 togglePassword('adminShowPassword','password');togglePassword('adminShowNewPassword','adminNewPassword');

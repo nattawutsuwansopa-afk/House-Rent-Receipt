@@ -1,5 +1,5 @@
 /* Offline shell: caches only this GitHub Pages app, never receipt/user data. */
-const CACHE = 'rent-receipt-local-v20-account-security';
+const CACHE = 'rent-receipt-local-v21-admin-login-visibility';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './usage-config.js', './admin-notice.js', './system-status.js', './cloud-control.js', './admin-online.html', './account-auth.js'];
 const SCOPE = new URL(self.registration.scope);
 
@@ -24,18 +24,18 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== SCOPE.origin || !url.pathname.startsWith(SCOPE.pathname)) return;
   // Network first for notices, cached version when offline; don't re-cache personal data.
-  if (url.pathname === new URL('./admin-notice.js', SCOPE).pathname || url.pathname === new URL('./system-status.js', SCOPE).pathname) {
+  if (url.pathname === new URL('./admin-notice.js', SCOPE).pathname || url.pathname === new URL('./system-status.js', SCOPE).pathname || url.pathname === new URL('./account-auth.js', SCOPE).pathname) {
     event.respondWith(caches.open(CACHE).then(async cache => {
       try {
         const response = await fetch(req, {cache:'no-store'});
-        if (response.ok) { await cache.put(url.pathname.endsWith('system-status.js')?'./system-status.js':'./admin-notice.js', response.clone()); return response; }
+        if (response.ok) { await cache.put(url.pathname.endsWith('system-status.js')?'./system-status.js':url.pathname.endsWith('account-auth.js')?'./account-auth.js':'./admin-notice.js', response.clone()); return response; }
       } catch (_) {}
-      return (await cache.match(url.pathname.endsWith('system-status.js')?'./system-status.js':'./admin-notice.js')) || Response.error();
+      return (await cache.match(url.pathname.endsWith('system-status.js')?'./system-status.js':url.pathname.endsWith('account-auth.js')?'./account-auth.js':'./admin-notice.js')) || Response.error();
     }));
     return;
   }
   // Never serve cached index.html for the separate online admin page.
-  if (url.pathname === new URL('./admin-online.html', './account-auth.js', SCOPE).pathname) {
+  if (url.pathname === new URL('./admin-online.html', SCOPE).pathname) {
     event.respondWith(fetch(req));
     return;
   }

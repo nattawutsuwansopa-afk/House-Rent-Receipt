@@ -25,6 +25,10 @@
   const {data:record,error:checkError}=await client.from('app_devices').select('suspended').eq('user_id',user.id).maybeSingle();
   if(checkError){gate.hidden=false;say('ตรวจสอบสถานะบัญชีไม่สำเร็จ: '+checkError.message);return}
   if(record?.suspended){window.receiptAccount=null;gate.hidden=false;say('บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ');return}
+  // Record an authenticated visit even before the user opens a receipt profile.
+  const {data:blocked,error:visitError}=await client.rpc('report_login');
+  if(visitError){gate.hidden=false;say('บันทึกการเข้าใช้งานไม่สำเร็จ: '+visitError.message+' กรุณาตรวจว่ารัน SQL ล่าสุดแล้ว');return}
+  if(blocked===true){window.receiptAccount=null;gate.hidden=false;say('บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ');return}
   window.receiptAccount={uid:user.id,email:user.email||''};
   $('accountEmailLabel').textContent=user.email||'—';gate.hidden=true;
   window.receiptRefreshProfiles?.();
@@ -57,6 +61,15 @@
   }catch(err){say('เปลี่ยนรหัสผ่านไม่สำเร็จ: '+err.message)}finally{$('accountSaveNewPassword').disabled=false}
  };
  $('accountLogoutButton').onclick=async()=>{if(!confirm('ออกจากระบบบัญชี? ข้อมูลที่ยังไม่ได้บันทึกจะไม่ถูกเก็บ'))return;await client.auth.signOut();location.reload()};
+ // Heartbeat while the program is open: admin shows activity within the last 3 minutes.
+ setInterval(async()=>{
+  if(document.hidden||!navigator.onLine||!window.receiptAccount?.uid)return;
+  try{
+   const {data,error}=await client.rpc('report_login');
+   if(error)throw error;
+   if(data===true){window.receiptAccount=null;gate.hidden=false;say('บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ');}
+  }catch(error){console.warn('บันทึกเวลาเข้าใช้งานไม่ได้',error.message)}
+ },90000);
  window.receiptAccountClient=client;
  if(navigator.onLine && !recoveryMode)await unlock();else if(!navigator.onLine)say('กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อยืนยันบัญชี ก่อนใช้งานโปรไฟล์เดิม');
 })();
