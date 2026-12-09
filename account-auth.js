@@ -7,7 +7,12 @@
  const gate=$('accountAuthGate'),message=$('accountAuthMessage');
  gate.hidden=false;
  function say(t){message.textContent=t}
- function busy(state){$('accountLoginButton').disabled=state;$('accountSignupButton').disabled=state}
+ function busy(state){$('accountLoginButton').disabled=state;$('accountSignupButton').disabled=state;$('accountForgotPassword').disabled=state}
+ function showPassword(buttonId,inputId){const button=$(buttonId),input=$(inputId);button.onclick=()=>{const visible=input.type==='text';input.type=visible?'password':'text';button.textContent=visible?'แสดงรหัสผ่าน':'ซ่อนรหัสผ่าน';button.setAttribute('aria-pressed',String(!visible));};}
+ showPassword('accountShowPassword','accountAuthPassword');
+ showPassword('accountShowNewPassword','accountNewPassword');
+ let recoveryMode=false;
+
  let client;
  try{
   const lib=await import('https://esm.sh/@supabase/supabase-js@2');
@@ -28,7 +33,30 @@
  const values=()=>({email:$('accountAuthEmail').value.trim(),password:$('accountAuthPassword').value});
  $('accountAuthForm').onsubmit=async e=>{e.preventDefault();busy(true);say('กำลังเข้าสู่ระบบ…');try{const {error}=await client.auth.signInWithPassword(values());if(error)throw error;await unlock()}catch(err){say('เข้าสู่ระบบไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
  $('accountSignupButton').onclick=async()=>{const {email,password}=values(),name=$('accountAuthName').value.trim();if(!name){say('กรุณากรอกชื่อ–นามสกุลก่อนลงทะเบียน');return}if(!email||password.length<6){say('กรุณากรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัวอักษร');return}busy(true);try{const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){say('ลงทะเบียนสำเร็จ');await unlock()}else say('ลงทะเบียนแล้ว โปรดเปิดอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ')}catch(err){say('ลงทะเบียนไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
+ $('accountForgotPassword').onclick=async()=>{
+  const email=$('accountAuthEmail').value.trim();
+  if(!email||!$('accountAuthEmail').checkValidity()){say('กรุณากรอกอีเมลของบัญชีที่ต้องการตั้งรหัสผ่านใหม่ก่อน');return;}
+  busy(true);
+  try {const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});if(error)throw error;
+   say('หากอีเมลนี้มีบัญชีอยู่ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้ กรุณาตรวจกล่องจดหมายและอีเมลขยะ');
+  }catch(err){say('ส่งลิงก์ตั้งรหัสผ่านไม่ได้: '+err.message)}finally{busy(false)}
+ };
+ client.auth.onAuthStateChange((event)=>{
+  if(event==='PASSWORD_RECOVERY'){
+   recoveryMode=true;gate.hidden=false;$('accountAuthForm').hidden=true;$('accountResetPanel').hidden=false;
+   say('ตั้งรหัสผ่านใหม่แล้วกดบันทึก');
+  }
+ });
+ $('accountSaveNewPassword').onclick=async()=>{
+  const newPassword=$('accountNewPassword').value;
+  if(newPassword.length<6){say('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร');return;}
+  $('accountSaveNewPassword').disabled=true;
+  try{const {error}=await client.auth.updateUser({password:newPassword});if(error)throw error;
+   $('accountNewPassword').value='';say('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบใหม่');
+   await client.auth.signOut();recoveryMode=false;$('accountResetPanel').hidden=true;$('accountAuthForm').hidden=false;
+  }catch(err){say('เปลี่ยนรหัสผ่านไม่สำเร็จ: '+err.message)}finally{$('accountSaveNewPassword').disabled=false}
+ };
  $('accountLogoutButton').onclick=async()=>{if(!confirm('ออกจากระบบบัญชี? ข้อมูลที่ยังไม่ได้บันทึกจะไม่ถูกเก็บ'))return;await client.auth.signOut();location.reload()};
  window.receiptAccountClient=client;
- if(navigator.onLine)await unlock();else say('กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อยืนยันบัญชี ก่อนใช้งานโปรไฟล์เดิม');
+ if(navigator.onLine && !recoveryMode)await unlock();else if(!navigator.onLine)say('กรุณาเชื่อมต่ออินเทอร์เน็ตเพื่อยืนยันบัญชี ก่อนใช้งานโปรไฟล์เดิม');
 })();

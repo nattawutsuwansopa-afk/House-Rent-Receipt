@@ -1,18 +1,24 @@
-# สมัครบัญชีและผูกโปรไฟล์เดิม (รุ่นทดสอบภายใน)
+# เพิ่มลบบัญชี / แสดงรหัสผ่านที่พิมพ์ / ลืมรหัสผ่าน
 
-## วิธีติดตั้ง
-1. **สำรอง JSON ของทุกโปรไฟล์จากเครื่องเดิมก่อน** อัปเดต ห้ามล้าง Local Storage หรือถอน PWA ก่อนสำรอง
-2. Supabase Dashboard ของ `znqebdbowfieicjszqzy`: SQL Editor > New query: วางไฟล์ `supabase-registration.sql` แล้ว Run (ใช้หลังจากติดตั้ง `supabase-setup.sql` เดิมแล้ว)
-3. Authentication > Providers > Email: เปิด Email/Password; แนะนำเปิด Confirm email เพื่อยืนยันอีเมล
-4. Authentication > URL Configuration: เพิ่ม `https://nattawutsuwansopa-afk.github.io/House-Rent-Receipt/` เป็น Redirect URL
-5. GitHub: อัปโหลด `index.html`, `account-auth.js`, `cloud-control.js`, `admin-online.html`, `sw.js` ไปแทนไฟล์เดิม และ Commit; **อย่าทับ** `admin-notice.js`, `system-status.js`, `usage-config.js`
-6. ผู้ใช้เปิดเว็บไซต์ออนไลน์: สมัครอีเมลและรหัสผ่าน > ยืนยันอีเมล (หากเปิด) > เข้าสู่ระบบ > เลือกโปรไฟล์เดิมบนเครื่องเดิม > ยืนยันผูกโปรไฟล์
-7. ผู้ดูแลใช้หน้า `admin-online.html` ด้วยบัญชีแอดมินเดิมเพื่อดูผู้ลงทะเบียนและเวลาเข้าใช้
+## ติดตั้งเว็บ
+1. สำรองไฟล์ JSON ของแต่ละโปรไฟล์ **ก่อนอัปเดต** และห้ามล้างข้อมูลเว็บไซต์
+2. อัปโหลด `index.html`, `account-auth.js`, `admin-online.html`, `cloud-control.js`, `sw.js` ไปยัง GitHub Repository เดิม แล้ว Commit changes
+3. ไม่ต้องเขียนทับ `admin-notice.js`, `system-status.js`, `usage-config.js`
+4. ที่ Supabase > Authentication > URL Configuration: เพิ่ม Redirect URLs ทั้งสองรายการ
+   - `https://nattawutsuwansopa-afk.github.io/House-Rent-Receipt/`
+   - `https://nattawutsuwansopa-afk.github.io/House-Rent-Receipt/admin-online.html`
+5. เปิด Email provider / Confirm email และตั้งค่าระบบส่งอีเมลตามต้องการ ตรวจสอบข้อจำกัดของอีเมลในแพ็กเกจที่ใช้
 
-## ข้อจำกัดและความปลอดภัย
-- ใบเสร็จ ทะเบียน และประวัติเดิมยังคงอยู่ใน Local Storage ไม่อัปโหลด ไม่ย้าย ไม่ลบ; ต้องใช้เครื่อง/เบราว์เซอร์เดิมเพื่อเห็นข้อมูลเดิม
-- การผูกโปรไฟล์เก่าเป็นเพียงการยืนยันโดยผู้ที่มีข้อมูลบนเครื่องเดิม **ยังพิสูจน์เจ้าของโปรไฟล์เดิมอย่างแท้จริงไม่ได้** ถ้าเครื่องเดียวกันมีหลายคนต้องให้เจ้าของแต่ละโปรไฟล์ดำเนินการเองก่อนเปิดระบบจริง
-- การล็อกอินและตัวกรองในหน้าเว็บ **ไม่ป้องกันผู้มีสิทธิ์เข้าถึงเครื่อง/Local Storage โดยตรง** จึงยังไม่เหมาะสำหรับบังคับความเป็นส่วนตัวสูงหรือข้อมูลส่วนบุคคลอ่อนไหว จนกว่าจะย้ายข้อมูลไปฐานข้อมูลที่บังคับ RLS (และพิจารณาเข้ารหัสข้อมูลออฟไลน์)
-- การระงับและโหมดปรับปรุงจะตรวจสถานะเมื่อออนไลน์ แต่ไม่สามารถป้องกันการใช้หน้าเว็บจากแคชขณะออฟไลน์ได้ทั้งหมด
-- อีเมล/รหัสผ่านของผู้ใช้ไม่ถูกบันทึกในโค้ด GitHub; ใช้ Supabase Auth รหัสผ่านไม่ถูกส่งไปที่ Google Sheets
-- ไม่ต้องอัปโหลด/เปิดเผย service_role/secret key
+## การเปิดใช้ปุ่มลบบัญชีจริง (จำเป็น)
+6. ใน Supabase Dashboard > Edge Functions ให้สร้างฟังก์ชันชื่อ `admin-delete-user` แล้ววางโค้ดจากไฟล์ `supabase/functions/admin-delete-user/index.ts` และ Deploy
+7. ต้องให้ฟังก์ชันเข้าถึง environment variables `SUPABASE_URL`, `SUPABASE_ANON_KEY` และ `SUPABASE_SERVICE_ROLE_KEY` จาก Supabase ฝั่งเซิร์ฟเวอร์เท่านั้น (โครงการ Supabase โดยทั่วไปมีค่าเหล่านี้เตรียมไว้ให้ฟังก์ชัน) ห้ามนำ Secret/Service Role key ใส่หน้าเว็บหรือ GitHub
+8. ต้องติดตั้ง SQL `supabase-setup.sql` และ `supabase-registration.sql` จากชุดก่อนหน้าไว้แล้ว และผู้ดูแลได้รับสิทธิ์ใน `app_admins`
+9. ลองเปิดหน้าผู้ดูแลออนไลน์และทดสอบกับบัญชีทดลองก่อนลบบัญชีจริง
+
+## ข้อควรระวัง
+- ปุ่มแสดง/ซ่อนรหัสผ่าน แสดงได้เฉพาะรหัสที่ผู้ใช้กำลังพิมพ์ **ไม่สามารถอ่านรหัสผ่านเดิมที่เก็บใน Supabase**
+- ปุ่มลืมรหัสผ่านส่งลิงก์ไปที่อีเมลที่สมัครไว้ ไม่เปลี่ยนรหัสผ่านโดยผู้ดูแล
+- การลบบัญชีเป็นการลบบัญชี Authentication บน Supabase และข้อมูลใน `app_devices` ที่ผูก foreign key cascade แต่ **ไม่ลบ** ใบเสร็จใน Local Storage ของแต่ละเครื่อง
+- ผู้ใช้ยังอาจเปิดข้อมูลเก่าในเครื่องออฟไลน์ได้ ไม่ควรใช้เป็นวิธีลบข้อมูลส่วนบุคคลจากเครื่องอื่น
+- ฟังก์ชันลบบัญชีตรวจสอบสิทธิ์ผู้ดูแลฝั่งเซิร์ฟเวอร์ ป้องกันการลบบัญชีตัวเองหรือบัญชีผู้ดูแลอื่นจากปุ่มนี้
+- **ยังไม่ได้ติดตั้ง Edge Function บน Supabase** ต้อง Deploy ตามขั้นตอนก่อนใช้ปุ่มลบได้จริง

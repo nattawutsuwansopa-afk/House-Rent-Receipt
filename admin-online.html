@@ -1,7 +1,7 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ผู้ดูแลระบบออนไลน์ | ใบเสร็จค่าเช่า</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f2f4;font:15px Tahoma,sans-serif;color:#333}header{background:#7c2444;color:white;padding:19px 22px}main{max-width:1030px;margin:22px auto;padding:0 16px}section{background:white;border:1px solid #e6dce1;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0;font-size:22px}h2{font-size:19px;color:#7c2444}label{display:block;margin:8px 0 5px}input,textarea{font:inherit;width:100%;padding:10px;border-radius:7px;border:1px solid #c9c9c9}input[type=checkbox]{width:auto}button{border:0;border-radius:8px;background:#7c2444;color:white;padding:9px 14px;font:inherit;cursor:pointer;margin:5px 4px 5px 0}button:disabled{opacity:.5;cursor:not-allowed}.gray{background:#475569}.warn{background:#a52236}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tip{color:#5a6570;font-size:13px;line-height:1.6}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:660px}td,th{text-align:left;border-bottom:1px solid #e8e8e8;padding:10px}th{background:#f8eff3}#status{padding:10px;background:#eef4fb;border-radius:8px}#dashboard[hidden],#login[hidden]{display:none!important}small{color:#64748b}</style></head><body>
 <header><h1>ผู้ดูแลระบบออนไลน์</h1><small style="color:white">โปรแกรมใบเสร็จรับเงินค่าเช่า</small></header><main>
-<section id="login"><h2>เข้าสู่ระบบผู้ดูแล</h2><p class="tip">ใช้บัญชีผู้ดูแลที่สร้างใน Supabase Auth และได้รับสิทธิ์ในตาราง app_admins เท่านั้น ผู้ใช้ใบเสร็จทั่วไปลงทะเบียนอีเมลและรหัสผ่านเพื่อยืนยันตัวตน</p><form id="loginForm"><label for="email">อีเมลผู้ดูแล</label><input id="email" type="email" autocomplete="username" required><label for="password">รหัสผ่าน</label><input id="password" type="password" autocomplete="current-password" required><button type="submit">เข้าสู่ระบบ</button></form></section>
+<section id="login"><h2>เข้าสู่ระบบผู้ดูแล</h2><p class="tip">ใช้บัญชีผู้ดูแลที่สร้างใน Supabase Auth และได้รับสิทธิ์ในตาราง app_admins เท่านั้น ผู้ใช้ใบเสร็จทั่วไปลงทะเบียนอีเมลและรหัสผ่านเพื่อยืนยันตัวตน</p><form id="loginForm"><label for="email">อีเมลผู้ดูแล</label><input id="email" type="email" autocomplete="username" required><label for="password">รหัสผ่าน</label><div class="row"><input id="password" type="password" autocomplete="current-password" required style="flex:1;min-width:180px"><button type="button" id="adminShowPassword">แสดงรหัสผ่าน</button></div><button type="submit">เข้าสู่ระบบ</button><button type="button" id="adminForgotPassword" class="gray">ลืมรหัสผ่าน?</button><div id="adminResetPanel" hidden><label for="adminNewPassword">ตั้งรหัสผ่านใหม่</label><div class="row"><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="6" style="flex:1"><button type="button" id="adminShowNewPassword">แสดงรหัสผ่าน</button></div><button type="button" id="adminSaveNewPassword">บันทึกรหัสผ่านใหม่</button></div></form></section>
 <section id="dashboard" hidden><div class="row"><h2 style="flex:1">แผงควบคุม</h2><button class="gray" id="reload">โหลดข้อมูลใหม่</button><button class="gray" id="logout">ออกจากระบบ</button></div><h3>ปิดปรับปรุงโปรแกรม</h3><label><input id="maintenance" type="checkbox"> ปิดปรับปรุงระบบ (เมื่อเครื่องผู้ใช้เชื่อมต่อออนไลน์)</label><label for="message">ข้อความประกาศ</label><textarea id="message" rows="3"></textarea><button id="saveSettings">บันทึกสถานะออนไลน์</button><p class="tip">เครื่องที่ออฟไลน์ หรือใช้หน้าเว็บที่ยังไม่อัปเดตอาจไม่เห็นคำสั่งทันที การแสดงหน้าปิดปรับปรุงไม่ใช่การตัดการเข้าถึงข้อมูลที่เก็บไว้ในเครื่อง</p>
 <h3>รายชื่อผู้ลงทะเบียนและเข้าใช้งานออนไลน์</h3><p class="tip">บัญชีแสดงอีเมลที่ลงทะเบียน ชื่อที่ผู้ใช้ระบุ และเวลาเข้าใช้ล่าสุด (หากมีการเปิดโปรไฟล์ในโปรแกรม)</p><div class="tablewrap"><table><thead><tr><th>ชื่อผู้ลงทะเบียน / โปรไฟล์ล่าสุด</th><th>อีเมล</th><th>เข้าใช้ล่าสุด</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="devices"></tbody></table></div></section>
 <p id="status" role="status">ตรวจสอบการเชื่อมต่อ…</p><p><a href="./">กลับหน้าโปรแกรมใบเสร็จ</a></p>
@@ -9,13 +9,13 @@
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const sb=createClient('https://znqebdbowfieicjszqzy.supabase.co','sb_publishable_8g_rGkEmtJlMi-AaBzeDng_eUNYEgQ2',{auth:{storageKey:'rent-receipt-admin-auth-v1',persistSession:true}});
 const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s};
-let authenticated=false;
+let authenticated=false,currentAdminId=null;
 async function show(){
  const {data:{user}}=await sb.auth.getUser();
  if(!user){authenticated=false;$('login').hidden=false;$('dashboard').hidden=true;say('กรุณาเข้าสู่ระบบผู้ดูแล');return;}
  const {data:allowed,error}=await sb.rpc('is_app_admin');
  if(error||allowed!==true){await sb.auth.signOut();authenticated=false;$('login').hidden=false;$('dashboard').hidden=true;say('บัญชีนี้ไม่มีสิทธิ์ผู้ดูแลระบบ');return;}
- authenticated=true;$('login').hidden=true;$('dashboard').hidden=false;await reload();
+ authenticated=true;currentAdminId=user.id;$('login').hidden=true;$('dashboard').hidden=false;await reload();
 }
 async function reload(){if(!authenticated)return;try{
  const a=await sb.from('app_settings').select('maintenance,message').eq('id',1).single();if(a.error)throw a.error;
@@ -27,11 +27,30 @@ async function reload(){if(!authenticated)return;try{
  td((d.display_name||'—')+(d.profile_name?' / '+d.profile_name:''));td(d.email||'—');td(d.last_seen_at?new Date(d.last_seen_at).toLocaleString('th-TH'):'ยังไม่เปิดโปรไฟล์');td(d.suspended?'ระงับ':'ปกติ');
  const cell=document.createElement('td'),btn=document.createElement('button');btn.textContent=d.suspended?'เปิดใช้งาน':'ระงับบัญชี';btn.disabled=!d.last_seen_at;btn.className=d.suspended?'gray':'warn';
  btn.onclick=async()=>{if(!confirm((d.suspended?'เปิดใช้งาน':'ระงับ')+'บัญชีของ '+(d.email||'ผู้ใช้')+'?'))return;btn.disabled=true;const r=await sb.from('app_devices').update({suspended:!d.suspended}).eq('user_id',d.user_id);if(r.error){say(r.error.message);btn.disabled=false}else{say('บันทึกสถานะแล้ว');await reload()}};
- cell.appendChild(btn);tr.appendChild(cell);tbody.appendChild(tr);
+ cell.appendChild(btn);
+ const del=document.createElement('button');del.textContent='ลบบัญชี';del.className='warn';
+ del.disabled=d.user_id===currentAdminId;del.title=del.disabled?'ไม่สามารถลบบัญชีผู้ดูแลที่กำลังใช้งาน':'ลบบัญชี Supabase (ข้อมูลในเครื่องผู้ใช้จะไม่ถูกลบ)';
+ del.onclick=async()=>{
+  if(del.disabled)return;
+  const name=d.email||d.user_id;
+  if(!confirm('ต้องการลบบัญชี '+name+' ออกจาก Supabase จริงหรือไม่? ไม่สามารถย้อนกลับได้ และข้อมูลใบเสร็จที่อยู่ในเครื่องของผู้ใช้งานจะไม่ถูกลบ'))return;
+  if(prompt('พิมพ์ DELETE เพื่อยืนยันการลบบัญชี '+name)!=='DELETE')return;
+  del.disabled=true;say('กำลังลบบัญชี…');
+  const {data,error}=await sb.functions.invoke('admin-delete-user',{body:{user_id:d.user_id}});
+  if(error||data?.error){say('ลบบัญชีไม่สำเร็จ: '+(data?.error||error?.message||'โปรดตรวจว่าติดตั้ง Edge Function แล้ว'));del.disabled=false;return;}
+  say('ลบบัญชีสำเร็จ');await reload();
+ };
+ cell.appendChild(del);tr.appendChild(cell);tbody.appendChild(tr);
  }
  say('อัปเดตข้อมูลล่าสุดแล้ว ('+b.data.length+' รายการที่แสดง)');
  }catch(e){say('โหลดข้อมูลไม่ได้: '+e.message)}}
+function togglePassword(buttonId,inputId){const b=$(buttonId),field=$(inputId);b.onclick=()=>{const showing=field.type==='text';field.type=showing?'password':'text';b.textContent=showing?'แสดงรหัสผ่าน':'ซ่อนรหัสผ่าน';}};
+togglePassword('adminShowPassword','password');togglePassword('adminShowNewPassword','adminNewPassword');
+let recovering=false;
+sb.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){recovering=true;$('login').hidden=false;$('dashboard').hidden=true;$('loginForm').hidden=true;$('adminResetPanel').hidden=false;say('กรุณาตั้งรหัสผ่านใหม่');}});
+$('adminForgotPassword').onclick=async()=>{const email=$('email').value.trim();if(!email||!$('email').checkValidity()){say('กรุณากรอกอีเมลก่อน');return;}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});say(error?'ส่งอีเมลไม่สำเร็จ: '+error.message:'หากมีบัญชีนี้ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปยังอีเมลที่ระบุ');};
+$('adminSaveNewPassword').onclick=async()=>{const password=$('adminNewPassword').value;if(password.length<6){say('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');return;}const {error}=await sb.auth.updateUser({password});if(error){say('เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message);return;}await sb.auth.signOut();recovering=false;$('adminResetPanel').hidden=true;$('loginForm').hidden=false;$('adminNewPassword').value='';say('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบอีกครั้ง');};
 $('loginForm').onsubmit=async e=>{e.preventDefault();say('กำลังเข้าสู่ระบบ…');const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('password').value='';if(error){say(error.message);return;}await show()};
 $('saveSettings').onclick=async()=>{if(!authenticated)return;const r=await sb.from('app_settings').update({maintenance:$('maintenance').checked,message:$('message').value}).eq('id',1);say(r.error?'บันทึกไม่สำเร็จ: '+r.error.message:'บันทึกสถานะออนไลน์เรียบร้อยแล้ว')};
-$('reload').onclick=reload;$('logout').onclick=async()=>{await sb.auth.signOut();await show()};show().catch(e=>say('ไม่สามารถเริ่มระบบ: '+e.message));
+$('reload').onclick=reload;$('logout').onclick=async()=>{await sb.auth.signOut();await show()};if(!recovering)show().catch(e=>say('ไม่สามารถเริ่มระบบ: '+e.message));
 </script></body></html>

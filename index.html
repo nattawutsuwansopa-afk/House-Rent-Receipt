@@ -282,9 +282,13 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
   <form id="accountAuthForm">
    <label for="accountAuthName">ชื่อ–นามสกุล (กรอกเมื่อลงทะเบียน)</label><input id="accountAuthName" maxlength="70" autocomplete="name" placeholder="ชื่อผู้ใช้งาน">
    <label for="accountAuthEmail">อีเมล</label><input id="accountAuthEmail" type="email" autocomplete="username" required>
-   <label for="accountAuthPassword">รหัสผ่าน</label><input id="accountAuthPassword" type="password" autocomplete="current-password" minlength="6" required>
-   <div class="actions"><button type="submit" class="primary" id="accountLoginButton">เข้าสู่ระบบ</button><button type="button" id="accountSignupButton">สมัครสมาชิกใหม่</button></div>
+   <label for="accountAuthPassword">รหัสผ่าน</label><div class="actions" style="align-items:center;flex-wrap:nowrap;margin:0"><input id="accountAuthPassword" type="password" autocomplete="current-password" minlength="6" required style="flex:1;min-width:0"><button type="button" id="accountShowPassword" aria-pressed="false">แสดงรหัสผ่าน</button></div>
+   <div class="actions"><button type="submit" class="primary" id="accountLoginButton">เข้าสู่ระบบ</button><button type="button" id="accountSignupButton">สมัครสมาชิกใหม่</button><button type="button" id="accountForgotPassword">ลืมรหัสผ่าน?</button></div>
   </form>
+  <div id="accountResetPanel" hidden>
+   <label for="accountNewPassword">ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label><div class="actions" style="align-items:center;flex-wrap:nowrap;margin:0"><input id="accountNewPassword" type="password" minlength="6" autocomplete="new-password" style="flex:1;min-width:0"><button type="button" id="accountShowNewPassword" aria-pressed="false">แสดงรหัสผ่าน</button></div>
+   <button type="button" class="primary" id="accountSaveNewPassword">บันทึกรหัสผ่านใหม่</button>
+  </div>
   <p id="accountAuthMessage" role="status">กำลังตรวจสอบบัญชี…</p>
   <p class="tip">บัญชีเดิม: เข้าสู่ระบบแล้วเลือกโปรไฟล์เก่าบนเครื่องเดิมเพื่อผูกบัญชีครั้งแรก โปรดสำรองข้อมูล JSON ก่อนผูกบัญชี ข้อมูลเก่าไม่ได้ถูกตรวจสอบเจ้าของด้วยอีเมล จึงควรใช้เฉพาะเครื่องที่คุณเป็นเจ้าของโปรไฟล์</p>
  </section>
