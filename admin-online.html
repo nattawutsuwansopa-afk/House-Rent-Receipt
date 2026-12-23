@@ -15,12 +15,47 @@
 </div>
 <h3>ปิดปรับปรุงโปรแกรม</h3><label><input id="maintenance" type="checkbox"> ปิดปรับปรุงระบบ (เมื่อเครื่องผู้ใช้เชื่อมต่อออนไลน์)</label><label for="message">ข้อความประกาศ</label><textarea id="message" rows="3"></textarea><button id="saveSettings">บันทึกสถานะออนไลน์</button><p class="tip">เครื่องที่ออฟไลน์ หรือใช้หน้าเว็บที่ยังไม่อัปเดตอาจไม่เห็นคำสั่งทันที การแสดงหน้าปิดปรับปรุงไม่ใช่การตัดการเข้าถึงข้อมูลที่เก็บไว้ในเครื่อง</p>
 <h3>รายชื่อผู้ลงทะเบียนและเข้าใช้งานออนไลน์</h3><p class="tip">บัญชีแสดงทุกผู้ลงทะเบียน พร้อมเวลาล็อกอินจาก Supabase และกิจกรรมล่าสุดในโปรแกรม สถานะ “ใช้งานล่าสุด” เป็นการประมาณจากสัญญาณที่ได้รับภายใน 3 นาที ไม่ใช่การยืนยันว่าออนไลน์ตลอดเวลา</p><div class="tablewrap"><table><thead><tr><th>ชื่อผู้ลงทะเบียน / โปรไฟล์ล่าสุด</th><th>อีเมล</th><th>ล็อกอินล่าสุด</th><th>กิจกรรมล่าสุด</th><th>สถานะ</th><th>จัดการ</th></tr></thead><tbody id="devices"></tbody></table></div></section>
+<dialog id="setUserPasswordDialog" style="border:1px solid #d7c6ce;border-radius:12px;max-width:min(480px,95vw);width:100%;box-shadow:0 16px 65px #0003;padding:22px">
+ <form id="setUserPasswordForm">
+  <h2 style="margin-top:0">กำหนดรหัสผ่านผู้ใช้งาน</h2>
+  <p id="setUserPasswordAccount" class="tip"></p>
+  <p class="tip">ผู้ดูแลกำหนดรหัสผ่านใหม่แทนผู้ใช้ได้ แต่ไม่สามารถดูรหัสผ่านเดิม ผู้ใช้ควรเปลี่ยนรหัสผ่านเองหลังได้รับรหัสชั่วคราว</p>
+  <label for="setUserPassword">รหัสผ่านใหม่ (อย่างน้อย 12 ตัวอักษร)</label>
+  <input id="setUserPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+  <label for="setUserPasswordConfirm">ยืนยันรหัสผ่านใหม่</label>
+  <input id="setUserPasswordConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+  <label><input id="setUserPasswordShow" type="checkbox"> แสดงรหัสผ่านที่กำลังกรอก</label>
+  <p id="setUserPasswordError" role="alert" style="color:#a52236"></p>
+  <button id="setUserPasswordSave" type="submit">ยืนยันเปลี่ยนรหัสผ่าน</button>
+  <button id="setUserPasswordCancel" type="button" class="gray">ยกเลิก</button>
+ </form>
+</dialog>
 <p id="status" role="status">ตรวจสอบการเชื่อมต่อ…</p><p><a href="./">กลับหน้าโปรแกรมใบเสร็จ</a></p>
 </main><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
 const sb=createClient('https://znqebdbowfieicjszqzy.supabase.co','sb_publishable_8g_rGkEmtJlMi-AaBzeDng_eUNYEgQ2',{auth:{storageKey:'rent-receipt-admin-auth-v1',persistSession:true}});
 const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s};
 let authenticated=false,currentAdminId=null;
+let selectedUserForPassword=null;
+const passwordDialog=$('setUserPasswordDialog');
+$('setUserPasswordShow').onchange=e=>{const type=e.target.checked?'text':'password';$('setUserPassword').type=type;$('setUserPasswordConfirm').type=type};
+$('setUserPasswordCancel').onclick=()=>passwordDialog.close();
+passwordDialog.addEventListener('close',()=>{$('setUserPasswordForm').reset();$('setUserPasswordError').textContent='';$('setUserPassword').type='password';$('setUserPasswordConfirm').type='password';selectedUserForPassword=null});
+$('setUserPasswordForm').onsubmit=async e=>{
+ e.preventDefault();if(!authenticated||!selectedUserForPassword)return;
+ const p=$('setUserPassword').value,c=$('setUserPasswordConfirm').value;
+ const err=$('setUserPasswordError');err.textContent='';
+ if(p.length<12||p.length>128){err.textContent='กรุณาตั้งรหัสผ่านความยาว 12–128 ตัวอักษร';return}
+ if(p!==c){err.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน';return}
+ if(!confirm('ยืนยันการเปลี่ยนรหัสผ่านของ '+selectedUserForPassword.email+'? รหัสเดิมของบัญชีนี้จะใช้ไม่ได้อีก'))return;
+ const button=$('setUserPasswordSave');button.disabled=true;
+ try{
+  const {data,error}=await sb.functions.invoke('admin-set-user-password',{body:{user_id:selectedUserForPassword.id,password:p}});
+  if(error||data?.error||data?.success!==true)throw new Error(data?.error||error?.message||'เซิร์ฟเวอร์ไม่ได้ยืนยันสำเร็จ');
+  passwordDialog.close();say('กำหนดรหัสผ่านใหม่สำเร็จ โปรดส่งรหัสให้เจ้าของบัญชีด้วยช่องทางส่วนตัว และแนะนำให้เปลี่ยนทันทีหลังล็อกอิน');
+ }catch(ex){err.textContent='ไม่สามารถเปลี่ยนรหัสผ่านได้: '+ex.message}
+ finally{button.disabled=false}
+};
 async function show(){
  const {data:{user}}=await sb.auth.getUser();
  if(!user){authenticated=false;$('login').hidden=false;$('dashboard').hidden=true;say('กรุณาเข้าสู่ระบบผู้ดูแล');return;}
@@ -53,6 +88,17 @@ async function reload(){if(!authenticated)return;try{
   }catch(error){say('ส่งลิงก์ไม่สำเร็จ: '+error.message)}finally{reset.disabled=false;}
  };
  cell.appendChild(reset);
+ const setPassword=document.createElement('button');setPassword.type='button';setPassword.className='gray';setPassword.textContent='กำหนดรหัสผ่าน';
+ setPassword.disabled=!d.email||d.user_id===currentAdminId;
+ setPassword.title=d.user_id===currentAdminId?'กรุณาใช้เมนูเปลี่ยนรหัสผ่านผู้ดูแลของตัวเอง':'เปลี่ยนรหัสผ่านของผู้ใช้งานผ่านเซิร์ฟเวอร์';
+ setPassword.onclick=()=>{
+  if(setPassword.disabled)return;
+  selectedUserForPassword={id:d.user_id,email:d.email};
+  $('setUserPasswordAccount').textContent='บัญชี: '+d.email;
+  $('setUserPasswordError').textContent='';
+  passwordDialog.showModal();$('setUserPassword').focus();
+ };
+ cell.appendChild(setPassword);
  const del=document.createElement('button');del.textContent='ลบบัญชี';del.className='warn';
  del.disabled=d.user_id===currentAdminId;del.title=del.disabled?'ไม่สามารถลบบัญชีผู้ดูแลที่กำลังใช้งาน':'ลบบัญชี Supabase (ข้อมูลในเครื่องผู้ใช้จะไม่ถูกลบ)';
  del.onclick=async()=>{
