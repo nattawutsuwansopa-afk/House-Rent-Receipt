@@ -1,13 +1,13 @@
 <!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ผู้ดูแลระบบออนไลน์ | ใบเสร็จค่าเช่า</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f5f2f4;font:15px Tahoma,sans-serif;color:#333}header{background:#7c2444;color:white;padding:19px 22px}main{max-width:1030px;margin:22px auto;padding:0 16px}section{background:white;border:1px solid #e6dce1;border-radius:12px;padding:20px;margin-bottom:16px}h1{margin:0;font-size:22px}h2{font-size:19px;color:#7c2444}label{display:block;margin:8px 0 5px}input,textarea{font:inherit;width:100%;padding:10px;border-radius:7px;border:1px solid #c9c9c9}input[type=checkbox]{width:auto}button{border:0;border-radius:8px;background:#7c2444;color:white;padding:9px 14px;font:inherit;cursor:pointer;margin:5px 4px 5px 0}button:disabled{opacity:.5;cursor:not-allowed}.gray{background:#475569}.warn{background:#a52236}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.tip{color:#5a6570;font-size:13px;line-height:1.6}.tablewrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:660px}td,th{text-align:left;border-bottom:1px solid #e8e8e8;padding:10px}th{background:#f8eff3}#status{padding:10px;background:#eef4fb;border-radius:8px}#dashboard[hidden],#login[hidden]{display:none!important}small{color:#64748b}</style></head><body>
 <header><h1>ผู้ดูแลระบบออนไลน์</h1><small style="color:white">โปรแกรมใบเสร็จรับเงินค่าเช่า</small></header><main>
-<section id="login"><h2>เข้าสู่ระบบผู้ดูแล</h2><p class="tip">ใช้บัญชีผู้ดูแลที่สร้างใน Supabase Auth และได้รับสิทธิ์ในตาราง app_admins เท่านั้น ผู้ใช้ใบเสร็จทั่วไปลงทะเบียนอีเมลและรหัสผ่านเพื่อยืนยันตัวตน</p><form id="loginForm"><label for="email">อีเมลผู้ดูแล</label><input id="email" type="email" autocomplete="username" required><label for="password">รหัสผ่าน</label><div class="row"><input id="password" type="password" autocomplete="current-password" required style="flex:1;min-width:180px"><button type="button" id="adminShowPassword">แสดงรหัสผ่าน</button></div><button type="submit">เข้าสู่ระบบ</button><button type="button" id="adminForgotPassword" class="gray">ลืมรหัสผ่าน?</button></form><div id="adminResetPanel" hidden><label for="adminNewPassword">ตั้งรหัสผ่านใหม่</label><div class="row"><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="6" style="flex:1"><button type="button" id="adminShowNewPassword">แสดงรหัสผ่าน</button></div><button type="button" id="adminSaveNewPassword">บันทึกรหัสผ่านใหม่</button></div></section>
+<section id="login"><h2>เข้าสู่ระบบผู้ดูแล</h2><p class="tip">ใช้บัญชีผู้ดูแลที่สร้างใน Supabase Auth และได้รับสิทธิ์ในตาราง app_admins เท่านั้น ผู้ใช้ใบเสร็จทั่วไปลงทะเบียนอีเมลและรหัสผ่านเพื่อยืนยันตัวตน</p><form id="loginForm"><label for="email">อีเมลผู้ดูแล</label><input id="email" type="email" autocomplete="username" required><label for="password">รหัสผ่าน</label><div class="row"><input id="password" type="password" autocomplete="current-password" required style="flex:1;min-width:180px"><button type="button" id="adminShowPassword">แสดงรหัสผ่าน</button></div><button type="submit">เข้าสู่ระบบ</button><button type="button" id="adminForgotPassword" class="gray">ลืมรหัสผ่าน?</button></form><div id="adminResetPanel" hidden><label for="adminNewPassword">ตั้งรหัสผ่านใหม่</label><div class="row"><input id="adminNewPassword" type="password" autocomplete="new-password" minlength="6" maxlength="6" style="flex:1"><button type="button" id="adminShowNewPassword">แสดงรหัสผ่าน</button></div><button type="button" id="adminSaveNewPassword">บันทึกรหัสผ่านใหม่</button></div></section>
 <section id="dashboard" hidden><div class="row"><h2 style="flex:1">แผงควบคุม</h2><button class="gray" id="reload">โหลดข้อมูลใหม่</button><button class="gray" id="adminChangePasswordButton">เปลี่ยนรหัสผ่านผู้ดูแล</button><button class="gray" id="logout">ออกจากระบบ</button></div><div id="adminChangePasswordPanel" hidden style="background:#f8eff3;padding:15px;border-radius:10px;margin:12px 0">
  <h3>เปลี่ยนรหัสผ่านของผู้ดูแลที่กำลังเข้าสู่ระบบ</h3>
  <form id="adminChangePasswordForm">
   <label for="adminCurrentPassword">รหัสผ่านปัจจุบัน</label><input id="adminCurrentPassword" type="password" autocomplete="current-password" required>
-  <label for="adminChangeNewPassword">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="adminChangeNewPassword" type="password" autocomplete="new-password" minlength="8" required>
-  <label for="adminChangeConfirmPassword">ยืนยันรหัสผ่านใหม่</label><input id="adminChangeConfirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+  <label for="adminChangeNewPassword">รหัสผ่านใหม่ (6 ตัวอักษร)</label><input id="adminChangeNewPassword" type="password" autocomplete="new-password" minlength="6" maxlength="6" required>
+  <label for="adminChangeConfirmPassword">ยืนยันรหัสผ่านใหม่</label><input id="adminChangeConfirmPassword" type="password" autocomplete="new-password" minlength="6" maxlength="6" required>
   <label><input type="checkbox" id="adminChangeShow"> แสดงรหัสผ่านที่กรอก</label>
   <button type="submit" id="adminChangeSave">บันทึกรหัสผ่านใหม่</button><button type="button" class="gray" id="adminChangeCancel">ยกเลิก</button>
  </form>
@@ -20,10 +20,10 @@
   <h2 style="margin-top:0">กำหนดรหัสผ่านผู้ใช้งาน</h2>
   <p id="setUserPasswordAccount" class="tip"></p>
   <p class="tip">ผู้ดูแลกำหนดรหัสผ่านใหม่แทนผู้ใช้ได้ แต่ไม่สามารถดูรหัสผ่านเดิม ผู้ใช้ควรเปลี่ยนรหัสผ่านเองหลังได้รับรหัสชั่วคราว</p>
-  <label for="setUserPassword">รหัสผ่านใหม่ (อย่างน้อย 12 ตัวอักษร)</label>
-  <input id="setUserPassword" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+  <label for="setUserPassword">รหัสผ่านใหม่ (6 ตัวอักษร)</label>
+  <input id="setUserPassword" type="password" minlength="6" maxlength="6" autocomplete="new-password" required>
   <label for="setUserPasswordConfirm">ยืนยันรหัสผ่านใหม่</label>
-  <input id="setUserPasswordConfirm" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+  <input id="setUserPasswordConfirm" type="password" minlength="6" maxlength="6" autocomplete="new-password" required>
   <label><input id="setUserPasswordShow" type="checkbox"> แสดงรหัสผ่านที่กำลังกรอก</label>
   <p id="setUserPasswordError" role="alert" style="color:#a52236"></p>
   <button id="setUserPasswordSave" type="submit">ยืนยันเปลี่ยนรหัสผ่าน</button>
@@ -45,7 +45,7 @@ $('setUserPasswordForm').onsubmit=async e=>{
  e.preventDefault();if(!authenticated||!selectedUserForPassword)return;
  const p=$('setUserPassword').value,c=$('setUserPasswordConfirm').value;
  const err=$('setUserPasswordError');err.textContent='';
- if(p.length<12||p.length>128){err.textContent='กรุณาตั้งรหัสผ่านความยาว 12–128 ตัวอักษร';return}
+ if(p.length!==6){err.textContent='กรุณาตั้งรหัสผ่าน 6 ตัวอักษร';return}
  if(p!==c){err.textContent='รหัสผ่านทั้งสองช่องไม่ตรงกัน';return}
  if(!confirm('ยืนยันการเปลี่ยนรหัสผ่านของ '+selectedUserForPassword.email+'? รหัสเดิมของบัญชีนี้จะใช้ไม่ได้อีก'))return;
  const button=$('setUserPasswordSave');button.disabled=true;
@@ -127,7 +127,7 @@ $('adminChangeShow').onchange=e=>{
 $('adminChangePasswordForm').onsubmit=async e=>{
  e.preventDefault();if(!authenticated)return;
  const status=$('adminChangeStatus'),current=$('adminCurrentPassword').value,pass=$('adminChangeNewPassword').value,confirmPass=$('adminChangeConfirmPassword').value;
- if(pass.length<8){status.textContent='รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร';return;}
+ if(pass.length!==6){status.textContent='รหัสผ่านใหม่ต้องมี 6 ตัวอักษร';return;}
  if(pass!==confirmPass){status.textContent='รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน';return;}
  if(current===pass){status.textContent='รหัสผ่านใหม่ต้องต่างจากรหัสผ่านปัจจุบัน';return;}
  const button=$('adminChangeSave');button.disabled=true;status.textContent='กำลังตรวจสอบรหัสผ่าน…';
@@ -144,7 +144,7 @@ $('adminChangePasswordForm').onsubmit=async e=>{
 let recovering=false;
 sb.auth.onAuthStateChange(event=>{if(event==='PASSWORD_RECOVERY'){recovering=true;$('login').hidden=false;$('dashboard').hidden=true;$('loginForm').hidden=true;$('adminResetPanel').hidden=false;say('กรุณาตั้งรหัสผ่านใหม่');}});
 $('adminForgotPassword').onclick=async()=>{const email=$('email').value.trim();if(!email||!$('email').checkValidity()){say('กรุณากรอกอีเมลก่อน');return;}const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});say(error?'ส่งอีเมลไม่สำเร็จ: '+error.message:'หากมีบัญชีนี้ ระบบจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปยังอีเมลที่ระบุ');};
-$('adminSaveNewPassword').onclick=async()=>{const password=$('adminNewPassword').value;if(password.length<6){say('รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร');return;}const {error}=await sb.auth.updateUser({password});if(error){say('เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message);return;}await sb.auth.signOut();recovering=false;$('adminResetPanel').hidden=true;$('loginForm').hidden=false;$('adminNewPassword').value='';say('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบอีกครั้ง');};
+$('adminSaveNewPassword').onclick=async()=>{const password=$('adminNewPassword').value;if(password.length!==6){say('รหัสผ่านต้องมี 6 ตัวอักษร');return;}const {error}=await sb.auth.updateUser({password});if(error){say('เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message);return;}await sb.auth.signOut();recovering=false;$('adminResetPanel').hidden=true;$('loginForm').hidden=false;$('adminNewPassword').value='';say('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบอีกครั้ง');};
 $('loginForm').onsubmit=async e=>{e.preventDefault();say('กำลังเข้าสู่ระบบ…');const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});$('password').value='';if(error){say(error.message);return;}await show()};
 $('saveSettings').onclick=async()=>{if(!authenticated)return;const r=await sb.from('app_settings').update({maintenance:$('maintenance').checked,message:$('message').value}).eq('id',1);say(r.error?'บันทึกไม่สำเร็จ: '+r.error.message:'บันทึกสถานะออนไลน์เรียบร้อยแล้ว')};
 $('reload').onclick=reload;$('logout').onclick=async()=>{await sb.auth.signOut();await show()};if(!recovering)show().catch(e=>say('ไม่สามารถเริ่มระบบ: '+e.message));

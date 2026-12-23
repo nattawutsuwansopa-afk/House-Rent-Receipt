@@ -281,8 +281,8 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
   <h2>เปลี่ยนรหัสผ่านของบัญชีฉัน</h2>
   <form id="accountChangePasswordForm">
    <label for="accountCurrentPassword">รหัสผ่านปัจจุบัน</label><input id="accountCurrentPassword" type="password" autocomplete="current-password" required>
-   <label for="accountChangeNewPassword">รหัสผ่านใหม่ (อย่างน้อย 8 ตัวอักษร)</label><input id="accountChangeNewPassword" type="password" autocomplete="new-password" minlength="8" required>
-   <label for="accountChangeConfirmPassword">ยืนยันรหัสผ่านใหม่</label><input id="accountChangeConfirmPassword" type="password" autocomplete="new-password" minlength="8" required>
+   <label for="accountChangeNewPassword">รหัสผ่านใหม่ (6 ตัวอักษร)</label><input id="accountChangeNewPassword" type="password" autocomplete="new-password" minlength="6" maxlength="6" required>
+   <label for="accountChangeConfirmPassword">ยืนยันรหัสผ่านใหม่</label><input id="accountChangeConfirmPassword" type="password" autocomplete="new-password" minlength="6" maxlength="6" required>
    <label><input id="accountChangeShowPassword" type="checkbox" style="width:auto"> แสดงรหัสผ่านที่กรอก</label>
    <div class="actions"><button type="submit" class="primary" id="accountChangeSubmit">บันทึกรหัสผ่านใหม่</button><button type="button" id="accountChangeCancel">ยกเลิก</button></div>
   </form>
@@ -301,7 +301,7 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
    <div class="actions"><button type="submit" class="primary" id="accountLoginButton">เข้าสู่ระบบ</button><button type="button" id="accountSignupButton">สมัครสมาชิกใหม่</button><button type="button" id="accountForgotPassword">ลืมรหัสผ่าน?</button></div>
   </form>
   <div id="accountResetPanel" hidden>
-   <label for="accountNewPassword">ตั้งรหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label><div class="actions" style="align-items:center;flex-wrap:nowrap;margin:0"><input id="accountNewPassword" type="password" minlength="6" autocomplete="new-password" style="flex:1;min-width:0"><button type="button" id="accountShowNewPassword" aria-pressed="false">แสดงรหัสผ่าน</button></div>
+   <label for="accountNewPassword">ตั้งรหัสผ่านใหม่ (6 ตัวอักษร)</label><div class="actions" style="align-items:center;flex-wrap:nowrap;margin:0"><input id="accountNewPassword" type="password" minlength="6" maxlength="6" autocomplete="new-password" style="flex:1;min-width:0"><button type="button" id="accountShowNewPassword" aria-pressed="false">แสดงรหัสผ่าน</button></div>
    <button type="button" class="primary" id="accountSaveNewPassword">บันทึกรหัสผ่านใหม่</button>
   </div>
   <p id="accountAuthMessage" role="status">กำลังตรวจสอบบัญชี…</p>

@@ -26,7 +26,7 @@ Deno.serve(async req=>{
   const payload=await req.json().catch(()=>null);
   const id=payload?.user_id, password=payload?.password;
   if(typeof id!=='string'||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id))return json({error:'Invalid user ID'},400);
-  if(typeof password!=='string'||password.length<12||password.length>128)return json({error:'Password must be 12-128 characters'},400);
+  if(typeof password!=='string'||password.length!==6)return json({error:'Password must be exactly 6 characters'},400);
   if(user.id===id)return json({error:'Use change-own-password screen for this account'},403);
   const admin=createClient(url,service,{auth:{persistSession:false,autoRefreshToken:false}});
   const {data:otherAdmin,error:checkError}=await admin.from('app_admins').select('user_id').eq('user_id',id).maybeSingle();

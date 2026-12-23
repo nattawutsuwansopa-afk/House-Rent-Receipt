@@ -36,7 +36,7 @@
  }
  const values=()=>({email:$('accountAuthEmail').value.trim(),password:$('accountAuthPassword').value});
  $('accountAuthForm').onsubmit=async e=>{e.preventDefault();busy(true);say('กำลังเข้าสู่ระบบ…');try{const {error}=await client.auth.signInWithPassword(values());if(error)throw error;await unlock()}catch(err){say('เข้าสู่ระบบไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
- $('accountSignupButton').onclick=async()=>{const {email,password}=values(),name=$('accountAuthName').value.trim();if(!name){say('กรุณากรอกชื่อ–นามสกุลก่อนลงทะเบียน');return}if(!email||password.length<6){say('กรุณากรอกอีเมลและรหัสผ่านอย่างน้อย 6 ตัวอักษร');return}busy(true);try{const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){say('ลงทะเบียนสำเร็จ');await unlock()}else say('ลงทะเบียนแล้ว โปรดเปิดอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ')}catch(err){say('ลงทะเบียนไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
+ $('accountSignupButton').onclick=async()=>{const {email,password}=values(),name=$('accountAuthName').value.trim();if(!name){say('กรุณากรอกชื่อ–นามสกุลก่อนลงทะเบียน');return}if(!email||password.length!==6){say('กรุณากรอกอีเมลและรหัสผ่าน 6 ตัวอักษร');return}busy(true);try{const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){say('ลงทะเบียนสำเร็จ');await unlock()}else say('ลงทะเบียนแล้ว โปรดเปิดอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ')}catch(err){say('ลงทะเบียนไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
  $('accountForgotPassword').onclick=async()=>{
   const email=$('accountAuthEmail').value.trim();
   if(!email||!$('accountAuthEmail').checkValidity()){say('กรุณากรอกอีเมลของบัญชีที่ต้องการตั้งรหัสผ่านใหม่ก่อน');return;}
@@ -53,7 +53,7 @@
  });
  $('accountSaveNewPassword').onclick=async()=>{
   const newPassword=$('accountNewPassword').value;
-  if(newPassword.length<6){say('รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร');return;}
+  if(newPassword.length!==6){say('รหัสผ่านใหม่ต้องมี 6 ตัวอักษร');return;}
   $('accountSaveNewPassword').disabled=true;
   try{const {error}=await client.auth.updateUser({password:newPassword});if(error)throw error;
    $('accountNewPassword').value='';say('เปลี่ยนรหัสผ่านสำเร็จ กรุณาเข้าสู่ระบบใหม่');
@@ -73,7 +73,7 @@
  $('accountChangePasswordForm').onsubmit=async e=>{
   e.preventDefault();
   const status=$('accountChangeMessage'),current=$('accountCurrentPassword').value,pass=$('accountChangeNewPassword').value,confirmPass=$('accountChangeConfirmPassword').value;
-  if(pass.length<8){status.textContent='รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร';return;}
+  if(pass.length!==6){status.textContent='รหัสผ่านใหม่ต้องมี 6 ตัวอักษร';return;}
   if(pass!==confirmPass){status.textContent='รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน';return;}
   if(current===pass){status.textContent='กรุณาเลือกรหัสผ่านใหม่ที่ต่างจากรหัสเดิม';return;}
   const submit=$('accountChangeSubmit');submit.disabled=true;status.textContent='กำลังเปลี่ยนรหัสผ่าน…';
