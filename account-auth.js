@@ -60,6 +60,36 @@
    await client.auth.signOut();recoveryMode=false;$('accountResetPanel').hidden=true;$('accountAuthForm').hidden=false;
   }catch(err){say('เปลี่ยนรหัสผ่านไม่สำเร็จ: '+err.message)}finally{$('accountSaveNewPassword').disabled=false}
  };
+ const changeDialog=$('accountChangePasswordDialog');
+ $('accountChangePasswordButton').onclick=()=>{
+  if(!window.receiptAccount?.uid){say('กรุณาเข้าสู่ระบบก่อน');return;}
+  $('accountChangePasswordForm').reset();$('accountChangeMessage').textContent='';changeDialog.hidden=false;
+  $('accountCurrentPassword').focus();
+ };
+ $('accountChangeCancel').onclick=()=>{changeDialog.hidden=true;$('accountChangePasswordForm').reset();};
+ $('accountChangeShowPassword').onchange=e=>{
+  for(const id of ['accountCurrentPassword','accountChangeNewPassword','accountChangeConfirmPassword'])$(id).type=e.target.checked?'text':'password';
+ };
+ $('accountChangePasswordForm').onsubmit=async e=>{
+  e.preventDefault();
+  const status=$('accountChangeMessage'),current=$('accountCurrentPassword').value,pass=$('accountChangeNewPassword').value,confirmPass=$('accountChangeConfirmPassword').value;
+  if(pass.length<8){status.textContent='รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร';return;}
+  if(pass!==confirmPass){status.textContent='รหัสผ่านใหม่ทั้งสองช่องไม่ตรงกัน';return;}
+  if(current===pass){status.textContent='กรุณาเลือกรหัสผ่านใหม่ที่ต่างจากรหัสเดิม';return;}
+  const submit=$('accountChangeSubmit');submit.disabled=true;status.textContent='กำลังเปลี่ยนรหัสผ่าน…';
+  try{
+   const {data:{user},error:userError}=await client.auth.getUser();
+   if(userError||!user?.email)throw new Error('ไม่พบบัญชีที่กำลังเข้าสู่ระบบ');
+   // Verify the existing password before permitting a change.
+   const verify=await client.auth.signInWithPassword({email:user.email,password:current});
+   if(verify.error)throw new Error('รหัสผ่านปัจจุบันไม่ถูกต้อง');
+   const result=await client.auth.updateUser({password:pass});
+   if(result.error)throw result.error;
+   $('accountChangePasswordForm').reset();status.textContent='เปลี่ยนรหัสผ่านสำเร็จ';
+   window.setTimeout(()=>{changeDialog.hidden=true;status.textContent='';},1300);
+  }catch(error){status.textContent='เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message;}
+  finally{submit.disabled=false;}
+ };
  $('accountLogoutButton').onclick=async()=>{if(!confirm('ออกจากระบบบัญชี? ข้อมูลที่ยังไม่ได้บันทึกจะไม่ถูกเก็บ'))return;await client.auth.signOut();location.reload()};
  // Heartbeat while the program is open: admin shows activity within the last 3 minutes.
  setInterval(async()=>{
