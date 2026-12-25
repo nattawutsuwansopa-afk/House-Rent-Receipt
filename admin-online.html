@@ -33,7 +33,7 @@
 <p id="status" role="status">ตรวจสอบการเชื่อมต่อ…</p><p><a href="./">กลับหน้าโปรแกรมใบเสร็จ</a></p>
 </main><script type="module">
 import {createClient} from 'https://esm.sh/@supabase/supabase-js@2';
-const sb=createClient('https://znqebdbowfieicjszqzy.supabase.co','sb_publishable_8g_rGkEmtJlMi-AaBzeDng_eUNYEgQ2',{auth:{storageKey:'rent-receipt-admin-auth-v1',persistSession:true}});
+const sb=createClient('https://znqebdbowfieicjszqzy.supabase.co','sb_publishable_8g_rGkEmtJlMi-AaBzeDng_eUNYEgQ2',{auth:{storageKey:'rent-receipt-user-account-v1',persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id), say=s=>{$('status').textContent=s};
 let authenticated=false,currentAdminId=null;
 let selectedUserForPassword=null;
