@@ -11,6 +11,9 @@
  function showPassword(buttonId,inputId){const button=$(buttonId),input=$(inputId);button.onclick=()=>{const visible=input.type==='text';input.type=visible?'password':'text';button.textContent=visible?'แสดงรหัสผ่าน':'ซ่อนรหัสผ่าน';button.setAttribute('aria-pressed',String(!visible));};}
  showPassword('accountShowPassword','accountAuthPassword');
  showPassword('accountShowNewPassword','accountNewPassword');
+ const REMEMBER_EMAIL_KEY='rent-receipt-remembered-email-v1';
+ try{const rememberedEmail=localStorage.getItem(REMEMBER_EMAIL_KEY);if(rememberedEmail){$('accountAuthEmail').value=rememberedEmail;$('accountRememberEmail').checked=true}}catch(_){}
+ function saveRememberedEmail(email){try{if($('accountRememberEmail').checked)localStorage.setItem(REMEMBER_EMAIL_KEY,email);else localStorage.removeItem(REMEMBER_EMAIL_KEY)}catch(_){}}
  let recoveryMode=false;
 
  let client;
@@ -35,8 +38,8 @@
   window.rentCloud?.refresh?.();
  }
  const values=()=>({email:$('accountAuthEmail').value.trim(),password:$('accountAuthPassword').value});
- $('accountAuthForm').onsubmit=async e=>{e.preventDefault();busy(true);say('กำลังเข้าสู่ระบบ…');try{const {error}=await client.auth.signInWithPassword(values());if(error)throw error;await unlock()}catch(err){say('เข้าสู่ระบบไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
- $('accountSignupButton').onclick=async()=>{const {email,password}=values(),name=$('accountAuthName').value.trim();if(!name){say('กรุณากรอกชื่อ–นามสกุลก่อนลงทะเบียน');return}if(!email||password.length!==6){say('กรุณากรอกอีเมลและรหัสผ่าน 6 ตัวอักษร');return}busy(true);try{const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;if(data.session){say('ลงทะเบียนสำเร็จ');await unlock()}else say('ลงทะเบียนแล้ว โปรดเปิดอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ')}catch(err){say('ลงทะเบียนไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
+ $('accountAuthForm').onsubmit=async e=>{e.preventDefault();busy(true);say('กำลังเข้าสู่ระบบ…');try{const {error}=await client.auth.signInWithPassword(values());if(error)throw error;saveRememberedEmail($('accountAuthEmail').value.trim());await unlock()}catch(err){say('เข้าสู่ระบบไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
+ $('accountSignupButton').onclick=async()=>{const {email,password}=values(),name=$('accountAuthName').value.trim();if(!name){say('กรุณากรอกชื่อ–นามสกุลก่อนลงทะเบียน');return}if(!email||password.length!==6){say('กรุณากรอกอีเมลและรหัสผ่าน 6 ตัวอักษร');return}busy(true);try{const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin+location.pathname}});if(error)throw error;saveRememberedEmail(email);if(data.session){say('ลงทะเบียนสำเร็จ');await unlock()}else say('ลงทะเบียนแล้ว โปรดเปิดอีเมลเพื่อยืนยันบัญชี จากนั้นกลับมาเข้าสู่ระบบ')}catch(err){say('ลงทะเบียนไม่สำเร็จ: '+err.message)}finally{busy(false);$('accountAuthPassword').value=''}};
  $('accountForgotPassword').onclick=async()=>{
   const email=$('accountAuthEmail').value.trim();
   if(!email||!$('accountAuthEmail').checkValidity()){say('กรุณากรอกอีเมลของบัญชีที่ต้องการตั้งรหัสผ่านใหม่ก่อน');return;}
@@ -90,7 +93,7 @@
   }catch(error){status.textContent='เปลี่ยนรหัสผ่านไม่สำเร็จ: '+error.message;}
   finally{submit.disabled=false;}
  };
- $('accountLogoutButton').onclick=async()=>{if(!confirm('ออกจากระบบบัญชี? ข้อมูลที่ยังไม่ได้บันทึกจะไม่ถูกเก็บ'))return;await client.auth.signOut();location.reload()};
+ $('accountLogoutButton').onclick=async()=>{if(!confirm('ออกจากระบบบัญชี? ข้อมูลที่ยังไม่ได้บันทึกจะไม่ถูกเก็บ'))return;const {error}=await client.auth.signOut();if(error){say('ออกจากระบบไม่สำเร็จ: '+error.message);return;}window.receiptAccount=null;location.replace(new URL('./',location.href).href)};
  // Heartbeat while the program is open: admin shows activity within the last 3 minutes.
  setInterval(async()=>{
   if(document.hidden||!navigator.onLine||!window.receiptAccount?.uid)return;

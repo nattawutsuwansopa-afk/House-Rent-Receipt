@@ -301,6 +301,8 @@ body>header{display:flex;justify-content:space-between;align-items:center;gap:18
    <label for="accountAuthName">ชื่อ–นามสกุล (กรอกเมื่อลงทะเบียน)</label><input id="accountAuthName" maxlength="70" autocomplete="name" placeholder="ชื่อผู้ใช้งาน">
    <label for="accountAuthEmail">อีเมล</label><input id="accountAuthEmail" type="email" autocomplete="username" required>
    <label for="accountAuthPassword">รหัสผ่าน</label><div class="actions" style="align-items:center;flex-wrap:nowrap;margin:0"><input id="accountAuthPassword" type="password" autocomplete="current-password" minlength="6" required style="flex:1;min-width:0"><button type="button" id="accountShowPassword" aria-pressed="false">แสดงรหัสผ่าน</button></div>
+   <label style="display:flex;align-items:center;gap:8px;margin-top:9px;font-size:13px"><input id="accountRememberEmail" type="checkbox" style="width:auto"> จดจำอีเมลบนเครื่องนี้</label>
+   <p class="tip" style="margin:4px 0 6px">หากต้องการจำรหัสผ่าน ให้เลือก “บันทึกรหัสผ่าน” เมื่อเบราว์เซอร์ถาม (ใช้เฉพาะเครื่องส่วนตัว)</p>
    <div class="actions"><button type="submit" class="primary" id="accountLoginButton">เข้าสู่ระบบ</button><button type="button" id="accountSignupButton">สมัครสมาชิกใหม่</button><button type="button" id="accountForgotPassword">ลืมรหัสผ่าน?</button></div>
   </form>
   <div id="accountResetPanel" hidden>
